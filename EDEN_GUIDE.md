@@ -46,7 +46,7 @@ approves everything that leaves an inbox.
 | --- | --- | --- |
 | omp (oh-my-pi), <https://github.com/can1357/oh-my-pi> | MIT | Mikael (harness), Gabriel (headless runtime) |
 | Claude Code | Proprietary | Mikael (second harness adapter) |
-| intent, <https://github.com/ghaida/intent> | **Not verified: check before relying on it** | Mikael design toolkit (UX) |
+| intent, <https://github.com/ghaida/intent> | CC0-1.0 (checked 2026-12-15, D016) | Mikael design toolkit (UX) |
 | impeccable, <https://github.com/pbakaus/impeccable> | Apache-2.0 | Mikael design toolkit (UI) |
 | graphify (`graphifyy`), <https://github.com/Graphify-Labs/graphify> | Apache-2.0 (relicensed from MIT in July 2026) | Mikael code graph |
 | llama.cpp, whisper.cpp | MIT | Uriel workstation, Gabriel transcription |
@@ -73,8 +73,8 @@ free use, change and redistribution, including commercially, as long as credit i
 2. **Never copy code from GPL, AGPL or LGPL projects** (Forgejo, Pangolin, Templater).
    Depend on them, install them, or write configuration (compose files, settings) that runs them. Copying
    their code would force Eden's license to change.
-3. **Unknown license = all rights reserved.** Do not copy anything from intent until its license is verified;
-   depend on it as an installed plugin.
+3. **Unknown license = all rights reserved.** Do not copy anything whose license is not verified; depend on it
+   as an installed plugin. (intent was verified as CC0-1.0 and is still installed, not copied: D016.)
 4. **`CREDITS.md` is the single credits file.** Every module README ends with a "Credits" section that points to
    it. Update it in the same commit as any copied or adapted material.
 5. **Names are not endorsements.** Upstream project names appear only to describe compatibility or origin.
@@ -249,8 +249,9 @@ Claude Code bindings found in theOffice's agent files that must leave the method
 `check-ui.mjs` and graphify stay in Mikael as **optional tools** declared per delivery type (`check-ui.mjs` only
 for web UI; graphify for any codebase large enough to need it), not as role text.
 
-**Open question to settle first (spike at the start of phase 2):** can omp load the intent and impeccable skills,
-and may Eden copy them?
+**Settled by the phase 2 spike (D016, [receipt](docs/receipts/phase-2a-toolkit-spike.md)):** omp loads intent,
+impeccable and graphify; intent is CC0-1.0; Eden installs all three instead of vendoring them. The table below
+is what was known before the spike.
 
 | Check | What is known (15 Dec 2026) | If it fails |
 | --- | --- | --- |

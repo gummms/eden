@@ -17,7 +17,7 @@ adapted material.
 | --- | --- | --- | --- |
 | [omp (oh-my-pi)](https://github.com/can1357/oh-my-pi), a fork of Pi by Mario Zechner | can1357 and contributors | MIT | Mikael, Gabriel |
 | Claude Code | Anthropic | Proprietary | Mikael (second harness adapter) |
-| [intent](https://github.com/ghaida/intent) | ghaida (GitHub) and contributors | Not yet verified | Mikael (design toolkit) |
+| [intent](https://github.com/ghaida/intent) | ghaida (GitHub) and contributors | CC0-1.0 (checked 2026-12-15) | Mikael (design toolkit) |
 | [impeccable](https://github.com/pbakaus/impeccable) | Paul Bakaus and contributors | Apache-2.0 | Mikael (design toolkit) |
 | [graphify](https://github.com/Graphify-Labs/graphify) | Graphify-Labs and contributors | Apache-2.0 | Mikael (code graph) |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) | ggml-org and contributors | MIT | Uriel (workstation) |
