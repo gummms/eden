@@ -159,9 +159,21 @@ Every module folder has the same skeleton: `README.md` (purpose, standalone setu
 - An "Inbox review" Dataview note listing `human_check: pending` (a projection, never a status table).
 - Sync: Git (Obsidian Git) as default; Syncthing documented as the no-server alternative.
 - `eden raphael validate <vault>`: part of the Rust `eden` binary, checks C1 and C2, exits non-zero on violations.
+- `eden raphael import --from <vault> --to <staging> --map <mapping.toml>` (D015): converts hand-typed
+  scaffolding to Raphael's form. Copied navigation blocks become `up:` + `order:` plus generated topic maps;
+  bracket pseudo-tags become `tags:`; dates in headings become `captured:`; repeated source callouts become
+  `sources:`; leading numbers in file names become `order:`. It strips `share_link` / `share_updated` and lists
+  those notes. It never edits the source vault, and writes a report: counts, renames, anomalies, unresolved
+  links, skipped files.
+- Optional study-note keys `up`, `order`, `sources`, `articles` in C1 (D015).
+- Templates `study-note` (a "Definição" section, collapsed example callouts) and `topic-map` (a Dataview list of
+  children sorted by `order`).
+- Inside `10-notes/`, one level of topic folders; deeper hierarchy uses `up:`.
+- Open: PDFs in a vault via Git LFS, or left on cloud storage and linked. Ask the owner.
 
 **Done when:** `raphael/install <empty-folder>` creates a working vault, `raphael validate` passes on it and
-fails on a broken sample, and nothing else from Eden is needed.
+fails on a broken sample, the importer passes on a small synthetic sample vault in `raphael/tests/` (never a real
+owner's vault), and nothing else from Eden is needed.
 
 ### 6.2 Gabriel: Telegram agent (difficulty 2)
 
@@ -273,6 +285,17 @@ the scaffold; both adapters render the same roles; a sample project completes on
 ### 6.4 Uriel: home server and workstation (difficulty 4)
 
 **Server profile (the always-on laptop, i5-7200U, 8 GB):**
+
+The owner's hands-on steps come first (D014):
+
+| Step | What the owner does |
+| --- | --- |
+| Installer USB | Debian 13 netinst (amd64) from debian.org, checked against SHA256SUMS, written with Rufus (GPT, UEFI) |
+| Firmware | No inherited firmware password; USB first in boot order; "Restore on AC power loss" and any battery charge limit on; Secure Boot may stay on |
+| Installer choices | Hostname `uriel`; root password left empty (the user gets sudo); guided, entire disk, one partition; **no disk encryption** (an encrypted server cannot reboot unattended); software: SSH server and standard utilities only, no desktop |
+| Hand-off | `ssh-copy-id` from WSL on the desktop. Once key login works, Claude Code finishes the base setup over SSH (updates, lid switch, keys-only SSH, unattended upgrades, TLP cap, firewall) with receipts |
+
+Then the scripted part:
 
 - Debian 13, headless, lid switch ignored, SSH keys only, firewall deny-inbound, unattended upgrades,
   TLP battery cap 60–80%.

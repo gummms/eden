@@ -85,10 +85,12 @@ By the end of phase 0, the tools are installed, the repos exist and the harness 
 | omp in WSL | Done, version 19.6.1 |
 | Rust checks (fmt, clippy, cargo-deny 0.22.3) | Done, all pass on the stubs |
 | `omp_doctor.py` | Done: 11 checks, 0 failures, 6 warnings (no config before the first login) |
-| One `omp -p` call that returns an answer | Pending: owner picks A, B or C below. No login is needed with a local model |
-| Private `brain` repository | Pending: needs `gh auth login` |
-| Obsidian on laptop and phone, `brain` vault | Pending: owner |
-| Telegram bot and chat ID | Pending: owner, via BotFather |
+| One `omp -p` call that returns an answer | Done with option A: a local Qwen3-4B on the RTX 3060 answered in 5.1 s, no login |
+| Private `brain` repository | Done, at github.com/gummms/brain |
+| Obsidian | Installed on the desktop. The `brain` vault comes from Raphael's installer in phase 1 |
+| Laptop work (Debian, Obsidian on the laptop) | Moved to Phase 4 (D014) |
+| Telegram bot | Done: `@eden_gabriel_bot`; token and chat ID kept by the owner outside any repo |
+| BotFather `/setjoingroups` Disable; Start pressed once | Pending: owner confirms |
 
 **Closing the omp check.** omp treats a local `llama-server` as a provider with an optional API key, so no login is needed. But no local model server runs yet; the real one (Qwen3.6-35B-A3B on the RTX 3060) is Uriel's workstation work in phase 4.
 
@@ -98,9 +100,7 @@ By the end of phase 0, the tools are installed, the repos exist and the harness 
 | B. Cloud login now | 2 min | Fastest. D4 uses a cloud model for coding anyway, so it is needed eventually |
 | C. Skip until phase 4 | 0 min | Phase 0 stays partly open. Gabriel `s01` doesn't need omp, because it runs on Claude Code (D011) |
 
-Two commits wait to be pushed to github.com/gummms/eden: `db2484e` (D009, languages by part) and `3355681` (D013, release targets).
-
-1. Install Obsidian on laptop and phone. Create an empty vault called `brain`.
+1. Install Obsidian on the desktop and phone (the laptop in Phase 4, D014). The `brain` vault is created by Raphael's installer in phase 1.
 2. Create two Git repos:
    - `brain`: the vault, plain Markdown.
    - `eden`: the Eden repository, public at github.com/gummms/eden, with all four modules, started from `EDEN_GUIDE.md`, `LICENSE` and `CREDITS.md`.

@@ -14,8 +14,10 @@ Steps from [docs/plan/eden-plan.md](../plan/eden-plan.md) "Phase 0: foundations"
 | Local model server (smoke test) | llama.cpp b13335 (CUDA 13.5, Windows) in `%USERPROFILE%\llama.cpp`, Qwen3-4B-Instruct-2507 Q4_K_M (Apache-2.0) in `%USERPROFILE%\models`, all layers on the RTX 3060, bound to the WSL host address only | `[run]` `GET /health` returned `{"status":"ok"}` |
 | `omp -p` call, no login | omp provider `workstation` in `~/.omp/agent/models.yml` (`auth: none`) answered "Eden phase 0 ok" in 5.1 s | `[run]` `omp -p --model workstation/qwen3-4b-smoke ...`, exit 0 |
 | `brain` private repository | Done, empty, at `github.com/gummms/brain` | `[run]` `gh repo create --private` |
-| Obsidian | Installed by the owner. The `brain` vault is created by Raphael's installer in phase 1, not by hand | `[doc]` owner, 2026-12-15 |
-| Telegram bot and chat ID | Pending: owner, via BotFather | |
+| Obsidian on the desktop | Installed by the owner. The `brain` vault is created by Raphael's installer in phase 1, not by hand | `[doc]` owner, 2026-12-15 |
+| Laptop work (Debian, Obsidian on the laptop) | Moved to Phase 4 ([D014](../decisions/accepted/D014-laptop-setup-in-phase-4.md)) | `[doc]` owner, 2026-12-15 |
+| Telegram bot | Done by the owner: `@eden_gabriel_bot`. Token in the owner's password manager; chat ID noted by the owner outside the repo. Neither goes into any file | `[doc]` owner, 2026-12-15 |
+| BotFather `/setjoingroups` set to Disable; Start pressed once in the bot's chat | Pending: owner confirms | |
 
 ```text
 check           status  detail

@@ -2,18 +2,94 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/gummms/eden/contracts/vault.schema.json",
   "title": "Eden C1 Vault: note frontmatter",
-  "description": "Stub 0.1.0. Frontmatter every agent-written note must carry. Folder layout is listed in x-eden-folders. Owner: Raphael.",
+  "description": "0.2.0. Frontmatter every agent-written or imported note must carry; study-note keys are optional (D015). Folder layout is listed in x-eden-folders. Owner: Raphael.",
   "type": "object",
-  "required": ["type", "source", "captured", "human_check", "tags", "links"],
+  "required": [
+    "type",
+    "source",
+    "captured",
+    "human_check",
+    "tags",
+    "links"
+  ],
   "properties": {
-    "type": { "enum": ["capture", "note", "decision", "project", "lesson"] },
-    "source": { "enum": ["telegram", "web", "manual"] },
-    "captured": { "type": "string", "format": "date-time" },
-    "human_check": { "enum": ["pending", "approved", "rejected"] },
-    "tags": { "type": "array", "items": { "type": "string" } },
-    "links": { "type": "array", "items": { "type": "string" } }
+    "type": {
+      "enum": [
+        "capture",
+        "note",
+        "decision",
+        "project",
+        "lesson"
+      ]
+    },
+    "source": {
+      "enum": [
+        "telegram",
+        "web",
+        "manual",
+        "import"
+      ]
+    },
+    "captured": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "human_check": {
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "up": {
+      "type": "string",
+      "pattern": "^\\[\\[.+\\]\\]$",
+      "description": "Wikilink to the parent topic map"
+    },
+    "order": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)*$"
+        }
+      ],
+      "description": "Position among siblings, e.g. 1 or \"1.10\""
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\[\\[.+\\]\\]$"
+      },
+      "description": "Wikilinks to source files"
+    },
+    "articles": {
+      "type": "array",
+      "items": {
+        "type": [
+          "integer",
+          "string"
+        ]
+      },
+      "description": "Law article numbers"
+    }
   },
-  "x-eden-version": "0.1.0",
+  "x-eden-version": "0.2.0",
   "x-eden-folders": [
     "00-inbox",
     "10-notes",
@@ -29,5 +105,10 @@
     "_templates",
     "_system"
   ],
-  "x-eden-optional-folders": ["private"]
+  "x-eden-optional-folders": [
+    "private"
+  ],
+  "x-eden-rules": [
+    "Inside 10-notes/, one level of topic folders; deeper hierarchy uses up: (D015)"
+  ]
 }
