@@ -20,7 +20,7 @@ for Mikael's imported Machina Gygax tools; shell and compose for Uriel; JavaScri
 ## Consequences
 - Rust code passes `cargo fmt`, `cargo clippy -D warnings` and `cargo deny check` (licenses against `deny.toml`).
 - Porting a Gygax tool to Rust needs a concrete reason and its own decision.
-- Release targets for the Rust binaries are still open (EDEN_GUIDE.md §10 question 5).
+- Release targets: [D013](D013-release-targets.md).
 
 ## Supersedes / superseded by
 Supersedes the proposed D012 "Rust or Python" (never accepted).
