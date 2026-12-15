@@ -90,7 +90,7 @@ By the end of phase 0, the tools are installed, the repos exist and the harness 
 | Obsidian | Installed on the desktop. The `brain` vault comes from Raphael's installer in phase 1 |
 | Laptop work (Debian, Obsidian on the laptop) | Moved to Phase 4 (D014) |
 | Telegram bot | Done: `@eden_gabriel_bot`; token and chat ID kept by the owner outside any repo |
-| BotFather `/setjoingroups` Disable; Start pressed once | Pending: owner confirms |
+| BotFather `/setjoingroups` Disable; Start pressed once | Done, confirmed by the owner |
 
 **Closing the omp check.** omp treats a local `llama-server` as a provider with an optional API key, so no login is needed. But no local model server runs yet; the real one (Qwen3.6-35B-A3B on the RTX 3060) is Uriel's workstation work in phase 4.
 

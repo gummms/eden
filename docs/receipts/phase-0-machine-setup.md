@@ -17,7 +17,7 @@ Steps from [docs/plan/eden-plan.md](../plan/eden-plan.md) "Phase 0: foundations"
 | Obsidian on the desktop | Installed by the owner. The `brain` vault is created by Raphael's installer in phase 1, not by hand | `[doc]` owner, 2026-12-15 |
 | Laptop work (Debian, Obsidian on the laptop) | Moved to Phase 4 ([D014](../decisions/accepted/D014-laptop-setup-in-phase-4.md)) | `[doc]` owner, 2026-12-15 |
 | Telegram bot | Done by the owner: `@eden_gabriel_bot`. Token in the owner's password manager; chat ID noted by the owner outside the repo. Neither goes into any file | `[doc]` owner, 2026-12-15 |
-| BotFather `/setjoingroups` set to Disable; Start pressed once in the bot's chat | Pending: owner confirms | |
+| BotFather `/setjoingroups` set to Disable; Start pressed once in the bot's chat | Done, confirmed by the owner | `[doc]` owner, 2026-12-15 |
 
 ```text
 check           status  detail
