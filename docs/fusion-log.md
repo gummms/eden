@@ -30,3 +30,4 @@ Credits for each source live in [CREDITS.md](../CREDITS.md).
 | 2026-12-15 | Machina Gygax | `21b9591` | `mikael/tools/omp_agents.py` | `tools/omp_agents.py` | A Claude Code model alias in `.claude/agents/` is not a finding |
 | 2026-12-15 | Machina Gygax | `21b9591` | `mikael/tools/icm_gate.py` | `tools/icm_gate.py` | An evidence row may list several criteria (`11, 12`); test added |
 | 2026-12-15 | Machina Gygax | `21b9591` | `mikael/templates/sprint.md` | `templates/sprint.md` | Status column removed from the steps table (status lives in each step's frontmatter) |
+| 2026-12-15 | Eden | — | `mikael/install` | — | Writes a wrapper instead of `ln -s` (Git Bash copies; lesson L12); not an import |

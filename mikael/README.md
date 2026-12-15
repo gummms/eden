@@ -13,7 +13,7 @@ and one sample cycle end to end in [examples/wordcount](examples/wordcount)). Re
 Needs a POSIX shell and Python 3.10+ (standard library only).
 
 ```sh
-mikael/install                                   # links mikael into ~/.local/bin
+mikael/install                                   # writes a mikael wrapper into ~/.local/bin
 mikael setup ~/code/my-app --name "My app" --rigor standard --delivery web --harness claude-code
 cd ~/code/my-app && mikael next                  # the next authorized act, derived from .pace/
 ```

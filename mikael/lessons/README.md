@@ -21,3 +21,4 @@ project can copy it into its vault's `70-lessons/`.
 | [L09](L09-a-remark-may-be-a-bug.md) | A remark may be a bug report |
 | [L10](L10-windows-shell-checks.md) | Run cmd.exe checks from PowerShell, with delayed expansion |
 | [L11](L11-toolkits-break-design-arithmetic.md) | A stated fit check catches what design arithmetic misses |
+| [L12](L12-git-bash-symlinks-are-copies.md) | Git Bash `ln -s` makes a copy; install with a wrapper |

@@ -1,22 +1,26 @@
 #!/bin/sh
-# Mikael installer: links bin/mikael into a folder on PATH (default ~/.local/bin). Never overwrites.
+# Mikael installer: writes a small `mikael` wrapper into a folder on PATH (default ~/.local/bin). Never overwrites.
+# A wrapper, not a symlink: Git Bash's `ln -s` makes a copy, which then cannot find tools/ (lesson L12).
 # Usage: mikael/install [bin-dir]
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 bindir=${1:-$HOME/.local/bin}
 link=$bindir/mikael
+case $here in *[\"\$\`\\]*) echo "error: Mikael's path contains a quote, \$, \` or \; move it first" >&2; exit 1 ;; esac
+line="exec \"$here/bin/mikael\" \"\$@\""
 
 command -v python3 >/dev/null 2>&1 || { echo "error: Mikael's tools need python3 (3.10+)" >&2; exit 1; }
 mkdir -p "$bindir"
 if [ -e "$link" ] || [ -L "$link" ]; then
-    if [ "$(readlink "$link" 2>/dev/null)" = "$here/bin/mikael" ]; then
+    if [ -f "$link" ] && grep -qxF "$line" "$link"; then
         echo "mikael is already installed at $link"
     else
         echo "error: $link exists and is not this Mikael; remove it first" >&2
         exit 1
     fi
 else
-    ln -s "$here/bin/mikael" "$link"
+    printf '#!/bin/sh\n%s\n' "$line" > "$link"
+    chmod +x "$link"
     echo "Installed $link"
 fi
 case ":$PATH:" in *":$bindir:"*) ;; *) echo "Add $bindir to PATH to run mikael." ;; esac
