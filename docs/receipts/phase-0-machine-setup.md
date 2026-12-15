@@ -11,7 +11,8 @@ Steps from [docs/plan/eden-plan.md](../plan/eden-plan.md) "Phase 0: foundations"
 | omp in WSL | 19.6.1 in `~/.local/bin`, installed by the official script (signature verified) | `[run]` `omp --version` |
 | Rust checks (Windows) | rustfmt and clippy components added; cargo-deny 0.22.3 installed. `cargo fmt --check`, `cargo clippy -D warnings`, `cargo deny check licenses` pass on the stub workspace | `[run]` 2026-12-15 |
 | `omp_doctor.py` | 11 checks, 0 fail, 6 warn (no config or sessions before first login) | `[run]` below |
-| Provider login, `omp -p` call | Pending: owner logs in | |
+| Local model server (smoke test) | llama.cpp b13335 (CUDA 13.5, Windows) in `%USERPROFILE%\llama.cpp`, Qwen3-4B-Instruct-2507 Q4_K_M (Apache-2.0) in `%USERPROFILE%\models`, all layers on the RTX 3060, bound to the WSL host address only | `[run]` `GET /health` returned `{"status":"ok"}` |
+| `omp -p` call, no login | omp provider `workstation` in `~/.omp/agent/models.yml` (`auth: none`) answered "Eden phase 0 ok" in 5.1 s | `[run]` `omp -p --model workstation/qwen3-4b-smoke ...`, exit 0 |
 | `brain` private repository | Pending: needs `gh auth login` | |
 | Obsidian on laptop and phone, `brain` vault | Pending: owner | |
 | Telegram bot and chat ID | Pending: owner, via BotFather | |
@@ -32,3 +33,10 @@ tools           PASS    4 core tools present
 
 11 checks · 0 fail · 6 warn
 ```
+
+## Notes
+
+- omp skips a keyless custom provider unless it declares `auth: none`; without it `omp -p` waits with no model
+  instead of failing `[run]`.
+- The WSL host address (`172.26.224.1` here) can change when WSL restarts. Uriel's workstation profile binds
+  `llama-server` to the VPN address and serves the real model (Qwen3.6-35B-A3B) instead.
