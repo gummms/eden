@@ -1,0 +1,4 @@
+#!/bin/sh
+# Uriel installer. Not built yet (phase 4).
+echo "Uriel is not built yet (phase 4). See uriel/README.md." >&2
+exit 1

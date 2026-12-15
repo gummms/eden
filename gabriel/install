@@ -1,0 +1,4 @@
+#!/bin/sh
+# Gabriel installer. Not built yet (phase 3).
+echo "Gabriel is not built yet (phase 3). See gabriel/README.md." >&2
+exit 1

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/gummms/eden/contracts/vault.schema.json",
+  "title": "Eden C1 Vault: note frontmatter",
+  "description": "Stub 0.1.0. Frontmatter every agent-written note must carry. Folder layout is listed in x-eden-folders. Owner: Raphael.",
+  "type": "object",
+  "required": ["type", "source", "captured", "human_check", "tags", "links"],
+  "properties": {
+    "type": { "enum": ["capture", "note", "decision", "project", "lesson"] },
+    "source": { "enum": ["telegram", "web", "manual"] },
+    "captured": { "type": "string", "format": "date-time" },
+    "human_check": { "enum": ["pending", "approved", "rejected"] },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "links": { "type": "array", "items": { "type": "string" } }
+  },
+  "x-eden-version": "0.1.0",
+  "x-eden-folders": [
+    "00-inbox",
+    "10-notes",
+    "20-projects",
+    "30-areas",
+    "40-resources",
+    "50-decisions/_proposed",
+    "50-decisions/accepted",
+    "50-decisions/_rejected",
+    "60-journal/daily",
+    "70-lessons",
+    "90-archive",
+    "_templates",
+    "_system"
+  ],
+  "x-eden-optional-folders": ["private"]
+}

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Raphael installer. Not built yet (phase 1).
+echo "Raphael is not built yet (phase 1). See raphael/README.md." >&2
+exit 1

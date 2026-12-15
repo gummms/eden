@@ -1,0 +1,4 @@
+#!/bin/sh
+# Mikael installer. Not built yet (phase 2).
+echo "Mikael is not built yet (phase 2). See mikael/README.md." >&2
+exit 1

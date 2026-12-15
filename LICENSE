@@ -1,6 +1,33 @@
+# License
+
+Eden uses two licenses, because prose and code are different kinds of work. This follows Machina Gygax.
+
+Copyright (c) 2026 Gustavo Mendes
+With the help of: every author and project listed in [CREDITS.md](CREDITS.md).
+
+## Documentation and prose
+
+All Markdown documents, diagrams, tables and the English text of this repository are licensed under the
+**Creative Commons Attribution 4.0 International License (CC BY 4.0)**.
+
+You may share and adapt the material for any purpose, including commercially, provided you give appropriate
+credit, link to the license and indicate if changes were made.
+
+- License text: <https://creativecommons.org/licenses/by/4.0/legalcode>
+- Human-readable summary: <https://creativecommons.org/licenses/by/4.0/>
+
+Suggested attribution: *Gustavo Mendes, "Eden", CC BY 4.0.*
+
+## Code
+
+All executable code in this repository (Python, Rust, shell, TypeScript, JSON and similar) is licensed under the
+**MIT License**:
+
+```text
 MIT License
 
 Copyright (c) 2026 Gustavo Mendes
+With the help of: every author and project listed in CREDITS.md
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +46,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+## Third-party material
+
+Material adapted from other projects keeps its own notices. See [CREDITS.md](CREDITS.md) and, for anything
+vendored, `third_party/<name>/`.
