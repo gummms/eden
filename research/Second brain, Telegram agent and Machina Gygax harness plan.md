@@ -2,6 +2,8 @@
 
 Dec 10, 2026 · @Gustavo
 
+> **Frozen on 15 Dec 2026, after a final sync with the repo.** The live plan is `docs/plan/eden-plan.md` in github.com/gummms/eden, and decisions live in its `docs/decisions/` folder. Make further changes there; this doc is kept as history.
+
 ## Summary
 
 We build it in about six weeks. The Obsidian vault is the single source of truth. The Telegram agent is a capture-and-ask interface onto it. Machina Gygax is how we build and run the agent. It works without a framework because most of the method is files.
@@ -31,7 +33,7 @@ The whole plan is built as **Eden**: one open-source repository with four module
 
 Modules never import each other's code. They meet through five contracts: the vault schema, the inbox rule, the model endpoint, the deployable service and the method tree.
 
-**theOffice.** The Claude Code workflow at `C:\src\me\claude` (five agents, a build loop, UI checks, measured token lessons) fuses into Mikael. Machina Gygax provides the frame: an owner gate per step, status derived from files, receipts. theOffice provides the squad, the design toolkit and the lessons. Eden imports theOffice once, from the version of 15 Dec 2026. After that the two repositories are independent: theOffice continues on its own, and any further tailoring of the design role happens in Eden, on Mikael.
+**theOffice.** The Claude Code workflow at `C:\src\me\theOffice` (five agents, a build loop, UI checks, measured token lessons) fuses into Mikael. Machina Gygax provides the frame: an owner gate per step, status derived from files, receipts. theOffice provides the squad, the design toolkit and the lessons. Eden imports theOffice once, from the version of 15 Dec 2026. After that the two repositories are independent: theOffice continues on its own, and any further tailoring of the design role happens in Eden, on Mikael.
 
 **License.** Code under MIT, prose under CC BY 4.0, as in Machina Gygax. Every source is credited in `CREDITS.md`. Copyleft tools (Forgejo, Pangolin, Templater) are installed and configured, never copied into Eden.
 
@@ -53,26 +55,55 @@ These choices shape everything after them. Each has a recommended default so we 
 | D2 | How the vault syncs between devices and the agent | Obsidian Sync · Git (Obsidian Git plugin) · Syncthing | Git, with a private repo | It gives a diff for every agent write, which is the receipt trail. Obsidian Sync is simpler but the server would need a headless client. |
 | D3 | How Telegram reaches the bot | Long polling · Webhook over HTTPS | Long polling | It needs no open port or certificate. Switch to a webhook later with the repo's `caddy-gateway` kit if needed. |
 | D4 | Model provider and budget | Closed cloud models (Anthropic, OpenAI) · open-weight models (Qwen, Llama, DeepSeek) through a hosted API · local small models through llama.cpp (1–4B, for light roles), all routed by omp `modelRoles` | Hybrid. Qwen3.6-35B-A3B on the desktop's RTX 3060 for capture, tagging, search, review and `/ask`. A cloud model for coding until the local one passes your gates. A monthly cap, e.g. US$20. | The repo's rule: role files name an alias, never a concrete model. |
-| D5 | Vault language and naming | English · Portuguese · mixed | Your choice. Pick one for folder names and frontmatter keys. | The gate checks frontmatter keys, so they must be stable. |
+| D5 | Vault language and naming | English · Portuguese · mixed | **Decided (D005):** English for folder names and frontmatter keys; note bodies may be in any language | The gate checks frontmatter keys, so they must be stable. |
 | D6 | What the bot does when the desktop is off | Queue in the durable inbox · fall back to a cloud model · small model on the laptop CPU | Queue, then fall back to cloud after a set delay (e.g. 6 hours) | Nothing is lost, most work stays local, and the server stays free of models. |
 | D7 | How the work is packaged | Separate repos · one monorepo | Decided: one repo, Eden, with four standalone modules (Raphael, Gabriel, Mikael, Uriel) joined by contracts | One home for the system, while anyone can set up a single module. |
 | D8 | Eden's license | MIT · Apache-2.0 · MIT for code plus CC BY 4.0 for prose | Decided: MIT for code, CC BY 4.0 for prose; credits in CREDITS.md | Matches Machina Gygax, so its material can be adapted with attribution. Copyleft tools are installed, never copied. |
 | D9 | Programming languages | All Python · all Rust · by part | Decided: Rust for the eden CLI and Gabriel; Python (stdlib) for Mikael's imported Machina Gygax tools; shell and compose for Uriel; JavaScript where theOffice already uses it | Gabriel runs 24/7 on 8 GB, so a small Rust binary saves memory, and the CLI ships as one file. Gygax's tools already work and are tested, so rewriting them adds nothing. |
+| D10 | Repository and license holder | Private or public repo · copyright line | Decided: public at github.com/gummms/eden; LICENSE reads "Copyright (c) 2026 Gustavo Mendes", "With the help of: every author and project listed in CREDITS.md" | Upstream credit is visible in the license itself, with CREDITS.md as the single list. Each push still needs the owner's go-ahead. |
+| D11 | Harness for the first cycle; audience | omp · Claude Code · both | Decided: Claude Code runs Mikael's first full cycle (Gabriel s01); the omp adapter is still built and can be compared later. Eden and each module are built for anyone, e.g. as a Claude Code plugin | The omp spike is not done yet, and the design toolkit already loads on Claude Code. Installers must work on a clean machine with no owner-specific paths, IDs or names. |
+| D12 | Python tooling | venv and pip · uv | Decided: uv runs and tests Mikael's Python tools | The tools stay standard-library only, so users without uv can run them with plain python3. |
+| D13 | Release targets for the Rust binaries | Linux x86\_64 · Linux ARM64 · Windows x86\_64 · macOS | Decided: Linux x86\_64, Linux ARM64 and Windows x86\_64 now; macOS later | ARM64 covers Raspberry Pi-class servers. macOS waits for a Mac CI runner, and Gabriel never needs it. |
 
 Open questions to settle during the first grilling (step `01-grilling`):
 
 - [ ] Do voice notes need transcription in phase 1, or can it wait for sprint 3?
 - [ ] Is anything in the vault too private to send to a cloud model? If so, it needs a `private/` folder the agent cannot read.
-- [ ] Will anyone else ever use the bot? The plan assumes one owner and one Telegram chat ID.
+- [x] Answered by D011: Eden is built for anyone, so chat IDs, paths and names come from configuration.
 
 ## Phase 0: foundations (days 1–3)
 
 By the end of phase 0, the tools are installed, the repos exist and the harness passes its health check.
 
+**Status on 15 Dec 2026** (from `docs/receipts/phase-0-machine-setup.md`):
+
+| Step | State |
+| --- | --- |
+| Machina Gygax cloned read-only to `C:\src\me\machina_gygax` | Done, commit `21b9591` |
+| `eden` repository | Done, public at github.com/gummms/eden, with the Rust workspace stubs and `deny.toml` |
+| WSL2 Debian | Done, Debian 13.5 |
+| omp in WSL | Done, version 19.6.1 |
+| Rust checks (fmt, clippy, cargo-deny 0.22.3) | Done, all pass on the stubs |
+| `omp_doctor.py` | Done: 11 checks, 0 failures, 6 warnings (no config before the first login) |
+| One `omp -p` call that returns an answer | Pending: owner picks A, B or C below. No login is needed with a local model |
+| Private `brain` repository | Pending: needs `gh auth login` |
+| Obsidian on laptop and phone, `brain` vault | Pending: owner |
+| Telegram bot and chat ID | Pending: owner, via BotFather |
+
+**Closing the omp check.** omp treats a local `llama-server` as a provider with an optional API key, so no login is needed. But no local model server runs yet; the real one (Qwen3.6-35B-A3B on the RTX 3060) is Uriel's workstation work in phase 4.
+
+| Option | Time | Trade-off |
+| --- | --- | --- |
+| **A. Small local model now** (recommended) | About 20 min, mostly a 2–5 GB download | No login, and it tests the local path early. Install the llama.cpp CUDA build and `llama-server` on Windows, download a small Qwen model, point omp in WSL at it. Only a smoke test: the 35B model and its tuning stay in phase 4 |
+| B. Cloud login now | 2 min | Fastest. D4 uses a cloud model for coding anyway, so it is needed eventually |
+| C. Skip until phase 4 | 0 min | Phase 0 stays partly open. Gabriel `s01` doesn't need omp, because it runs on Claude Code (D011) |
+
+Two commits wait to be pushed to github.com/gummms/eden: `db2484e` (D009, languages by part) and `3355681` (D013, release targets).
+
 1. Install Obsidian on laptop and phone. Create an empty vault called `brain`.
-2. Create two private Git repos:
+2. Create two Git repos:
    - `brain`: the vault, plain Markdown.
-   - `eden`: the Eden repository with all four modules, started from `EDEN_GUIDE.md`, `LICENSE` and `CREDITS.md`.
+   - `eden`: the Eden repository, public at github.com/gummms/eden, with all four modules, started from `EDEN_GUIDE.md`, `LICENSE` and `CREDITS.md`.
 3. Clone Machina Gygax next to them as a read-only reference: `git clone https://github.com/gummms/machina_gygax`. We point to its files; we do not copy them (A2).
 4. Install omp (oh-my-pi) on the desktop, inside WSL2, for development. The laptop gets it later only as the bot's runtime. The repo documents version 18.18.9, but omp has since moved to 19.x (MIT license), so expect some flags to differ. Confirm with `omp --version` and `omp read omp://`.
 5. Store provider credentials in omp's credential store or environment variables. Never put them in `.omp/config.yml`, which gets committed.
@@ -362,7 +393,7 @@ The plan assumes about 6–8 hours a week. Phases 1 and 2 run together in the fi
 - [ ] Create the bot with @BotFather; record my chat ID
 - [ ] Create the vault folders, templates and `AGENTS.md`
 - [ ] Read `docs/01-system.md` and the Relay and Pocket examples
-- [ ] Create the `eden` repo with `EDEN_GUIDE.md`, `LICENSE` and `CREDITS.md`, export this doc to `docs/plan/eden-plan.md`, and run the guide's phase 0
+- [x] Create the `eden` repo with `EDEN_GUIDE.md`, `LICENSE` and `CREDITS.md`, export this doc to `docs/plan/eden-plan.md`, and run the guide's phase 0
 - [ ] Hold the first `01-grilling` for `e01-gabriel/s01-capture`
 
 **Sources** (all from the Machina Gygax repository, read on 10 Dec 2026; I read these files but did not run the repo's tools):
@@ -402,5 +433,5 @@ The plan assumes about 6–8 hours a week. Phases 1 and 2 run together in the fi
 
 **Other inputs:**
 
-- theOffice, the owner's Claude Code workflow at `C:\src\me\claude`: `CLAUDE.md`, the five agent files, `build-loop.js` and `theOffice/research/test1_analysis.md` (read on 15 Dec 2026)
+- theOffice, the owner's Claude Code workflow at `C:\src\me\theOffice`: `CLAUDE.md`, the five agent files, `build-loop.js` and `theOffice/research/test1_analysis.md` (read on 15 Dec 2026)
 - `EDEN_GUIDE.md`, `LICENSE` and `CREDITS.md`: the Eden repo's starting files, written from this plan
