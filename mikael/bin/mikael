@@ -1,0 +1,36 @@
+#!/bin/sh
+# mikael: one entry point for Mikael's tools. Needs only a POSIX shell and Python 3.10+.
+set -eu
+self=$0
+while [ -L "$self" ]; do
+    link=$(readlink "$self")
+    case $link in /*) self=$link ;; *) self=$(dirname "$self")/$link ;; esac
+done
+tools=$(cd "$(dirname "$self")/../tools" && pwd)
+root=${MIKAEL_ROOT:-.}
+py=${PYTHON:-python3}
+
+cmd=${1:-help}
+[ $# -gt 0 ] && shift
+case $cmd in
+    setup) exec "$py" "$tools/mikael_setup.py" "$@" ;;
+    status | validate | next) exec "$py" "$tools/icm_status.py" --root "$root" "$cmd" "$@" ;;
+    gate) exec "$py" "$tools/icm_gate.py" --root "$root" "$@" ;;
+    agents) exec "$py" "$tools/omp_agents.py" --root "$root" "$@" ;;
+    doctor) exec "$py" "$tools/omp_doctor.py" --project "$root" "$@" ;;
+    run) exec "$py" "$tools/omp_run.py" --cwd "$root" "$@" ;;
+    session) exec "$py" "$tools/omp_session.py" "$@" ;;
+    *)
+        cat <<USAGE
+usage: mikael <command> [args]
+  setup <dir> --name N --rigor light|standard|high --delivery TYPE   scaffold a project
+  status | validate | next [--json]     where the work is, derived from .pace/
+  gate --step NN [--write] [--json]      a step's mechanical contract
+  agents list|check|brief NAME          the role roster
+  doctor                                 harness health (omp)
+  run PROMPT | session ...               headless omp run, saved sessions
+Commands act on the current folder; set MIKAEL_ROOT to use another.
+USAGE
+        [ "$cmd" = help ] || exit 2
+        ;;
+esac

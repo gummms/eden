@@ -1,0 +1,178 @@
+{
+  "model": "judge/model@version",
+  "calibrated": false,
+  "uncertain_band": [0.3, 0.7],
+  "state_char_limit": 60000,
+  "item_char_limit": 6000,
+  "gates": {
+    "state": {
+      "type": "state",
+      "questions": [
+        {
+          "id": "claims_contradicted",
+          "instructions": "The text is the record of one work step. Does it describe as done, verified or decided something that the same text shows as pending, unverified or still open?",
+          "bad_if": "high"
+        }
+      ]
+    },
+    "grilling": {
+      "type": "document",
+      "step": "01-grilling",
+      "artifacts": { "grilling": "{epic_dir}/01-grilling.md" },
+      "questions": [
+        {
+          "id": "unmade_choice",
+          "instructions": "The text is one numbered point of a grilling. Does it leave a decision that the owner has not made?",
+          "bad_if": "high"
+        }
+      ]
+    },
+    "spec": {
+      "type": "items",
+      "step": "03-spec",
+      "items": {
+        "source": "{sprint_dir}/03-spec.md",
+        "section": "^## Acceptance criteria",
+        "pattern": "^(\\d+)\\.\\s",
+        "id_prefix": "criterion "
+      },
+      "checks": ["spec_target", "spec_criteria_count", "spec_criterion_proof", "spec_cited_decisions_accepted"],
+      "questions": [
+        {
+          "id": "proof_named",
+          "instructions": "The text is one acceptance criterion. Does it name how it is proven: a command or a user action, and the result expected?",
+          "bad_if": "low"
+        },
+        {
+          "id": "asks_small_tests",
+          "instructions": "The text is one acceptance criterion. Does it ask for unit tests of a function, helper, mapper, component, configuration or wiring?",
+          "bad_if": "high"
+        }
+      ]
+    },
+    "tickets": {
+      "type": "items",
+      "step": "04-tickets",
+      "items": {
+        "source": "{sprint_dir}/03-spec.md",
+        "section": "^## Acceptance criteria",
+        "pattern": "^(\\d+)\\.\\s",
+        "id_prefix": "criterion "
+      },
+      "target": "{sprint_dir}/04-tickets.md",
+      "checks": ["tickets_cover_criteria", "tickets_one_writer", "tickets_roles", "tickets_edges"],
+      "questions": [
+        {
+          "id": "covered_by_ticket",
+          "instructions": "The item is one acceptance criterion and the target is a list of tickets. Does at least one ticket in the target deliver what the criterion asks, by its scope or by its 'Done when' line?",
+          "bad_if": "low"
+        }
+      ]
+    },
+    "implementation": {
+      "type": "items",
+      "step": "05-implementation",
+      "items": {
+        "source": "{sprint_dir}/03-spec.md",
+        "section": "^## Acceptance criteria",
+        "pattern": "^(\\d+)\\.\\s",
+        "id_prefix": "criterion "
+      },
+      "target": "{sprint_dir}/05-implementation.md",
+      "checks": ["impl_evidence_per_criterion", "impl_command_exists", "impl_no_protected_write"],
+      "questions": [
+        {
+          "id": "observed_execution",
+          "instructions": "The target is an implementation record. For this criterion, does it record an executed command or a performed user action with the observed result?",
+          "bad_if": "low"
+        },
+        {
+          "id": "reading_only",
+          "instructions": "The target is an implementation record. Is the only proof for this criterion that someone read a document or the code?",
+          "bad_if": "high"
+        }
+      ]
+    },
+    "review": {
+      "type": "document",
+      "step": "06-review",
+      "artifacts": { "review": "{sprint_dir}/06-review.md" },
+      "questions": [
+        {
+          "id": "finding_without_evidence",
+          "instructions": "Is any review finding recorded without evidence, meaning without a file and line, a command, or an observed result?",
+          "bad_if": "high"
+        },
+        {
+          "id": "finding_without_outcome",
+          "instructions": "Is any review finding left without saying how it was handled: fixed, turned into a ticket or an issue, or rejected with a reason?",
+          "bad_if": "high"
+        }
+      ]
+    },
+    "handoff": {
+      "type": "document",
+      "step": "07-handoff",
+      "artifacts": { "handoff": "{sprint_dir}/07-handoff.md" },
+      "questions": [
+        {
+          "id": "needs_session_memory",
+          "instructions": "The text is a handoff. Would a reader with no access to the session need something the text does not contain?",
+          "bad_if": "high"
+        },
+        {
+          "id": "execution_without_proof",
+          "instructions": "The text claims that something was executed or verified. Is that claim made without a command and an observed result?",
+          "bad_if": "high"
+        }
+      ]
+    }
+  },
+  "conduct": {
+    "gate_by_step": {
+      "01-grilling": "grilling",
+      "02-domain": "state",
+      "03-spec": "spec",
+      "04-tickets": "tickets",
+      "05-implementation": "implementation",
+      "06-review": "review",
+      "07-handoff": "handoff"
+    },
+    "roles_by_step": {
+      "03-spec": ["20-architecture", "53-doubt", "54-code-reader", "11-rubberduck"],
+      "04-tickets": ["30-slicer", "20-architecture"],
+      "05-implementation": ["42-implementation-backend", "43-implementation-frontend", "44-implementation-integration"],
+      "06-review": ["60-sprint-review", "01-reviewer"]
+    },
+    "role_min_confidence": 0.6
+  },
+  "guard": {
+    "protected": [".pace/gate/", ".omp/hooks/", ".omp/commands/", ".omp/config.yml"],
+    "receipts": "(^|/)receipts\\.jsonl$",
+    "owner_only_paths": ["docs/decisions/accepted/", "docs/decisions/_rejected/", "docs/decisions/log.md"],
+    "owner_only_fields": [
+      {
+        "path": "^\\.pace/epics/[^/]+/(sprints/[^/]+/)?0\\d-[a-z-]+\\.md$",
+        "content": "human_check:\\s*done|status:\\s*done",
+        "why": "passing a step's human gate"
+      },
+      {
+        "path": "^\\.pace/epics/[^/]+/sprints/[^/]+/CONTEXT\\.md$",
+        "content": "status:\\s*(open|closed)",
+        "why": "opening or closing a sprint"
+      },
+      {
+        "path": "^\\.pace/epics/[^/]+/README\\.md$",
+        "content": "state:\\s*delivered",
+        "why": "marking an epic delivered"
+      }
+    ]
+  },
+  "implementation": {
+    "max_iterations": 3,
+    "verification_timeout_s": 900,
+    "output_char_limit": 6000,
+    "ignored_names": ["node_modules", ".git", "dist", "build", "__pycache__", "target"],
+    "protected": [".git/", ".omp/", ".pace/", "AGENTS.md", "docs/decisions/", "docs/product.md", "docs/glossary.md"]
+  }
+}

@@ -8,7 +8,7 @@ adapted material.
 
 | Source | Authors | License | Taken into | What was taken | Changes |
 | --- | --- | --- | --- | --- | --- |
-| [Machina Gygax](https://github.com/gummms/machina_gygax) | Machina Gygax contributors | Code: MIT. Prose: CC BY 4.0 | Mikael, Gabriel, Uriel | ICM grammar, seven-step process, gates and receipts, tools, templates, skills, onboarding kit, Relay durable-inbox pattern, Caddy gateway kit | Reference commit `21b9591` (2026-11-27). Decision-record layout from `templates/decision.md`; further changes recorded per file in `docs/fusion-log.md` and in each adapted file's header |
+| [Machina Gygax](https://github.com/gummms/machina_gygax) | Machina Gygax contributors | Code: MIT. Prose: CC BY 4.0 | Mikael, Gabriel, Uriel | ICM grammar, seven-step process, gates and receipts, tools, templates, skills, onboarding kit, Relay durable-inbox pattern, Caddy gateway kit | Reference commit `21b9591` (2026-11-27). In Mikael: tools and tests (MIT notice in `mikael/LICENSE-machina-gygax.md`), templates, skills, and the scaffold rewritten as `mikael_setup.py`. Decision-record layout from `templates/decision.md`. Per-file changes in `docs/fusion-log.md` and each file's header |
 | theOffice | The Eden owner | The owner's own work, contributed under Eden's license | Mikael | Five-agent squad, build loop, UI check script, tooling and writing skills, setup script, token research | One-time import of the version of 15 Dec 2026; theOffice continues as a separate, independent repository. Roles split into a method file plus harness bindings, test anecdotes moved to lessons; details in `docs/fusion-log.md` |
 
 ## Used as dependencies (installed, not copied)

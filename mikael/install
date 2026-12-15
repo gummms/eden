@@ -1,4 +1,23 @@
 #!/bin/sh
-# Mikael installer. Not built yet (phase 2).
-echo "Mikael is not built yet (phase 2). See mikael/README.md." >&2
-exit 1
+# Mikael installer: links bin/mikael into a folder on PATH (default ~/.local/bin). Never overwrites.
+# Usage: mikael/install [bin-dir]
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+bindir=${1:-$HOME/.local/bin}
+link=$bindir/mikael
+
+command -v python3 >/dev/null 2>&1 || { echo "error: Mikael's tools need python3 (3.10+)" >&2; exit 1; }
+mkdir -p "$bindir"
+if [ -e "$link" ] || [ -L "$link" ]; then
+    if [ "$(readlink "$link" 2>/dev/null)" = "$here/bin/mikael" ]; then
+        echo "mikael is already installed at $link"
+    else
+        echo "error: $link exists and is not this Mikael; remove it first" >&2
+        exit 1
+    fi
+else
+    ln -s "$here/bin/mikael" "$link"
+    echo "Installed $link"
+fi
+case ":$PATH:" in *":$bindir:"*) ;; *) echo "Add $bindir to PATH to run mikael." ;; esac
+echo "Next: mikael setup <folder> --name <project> --rigor standard --delivery cli"
