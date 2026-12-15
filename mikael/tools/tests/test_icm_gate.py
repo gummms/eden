@@ -147,6 +147,13 @@ class IcmGateTests(unittest.TestCase):
         payload = json.loads(out)
         self.assertTrue(any("criterion 2" in f["message"] for f in payload["findings"]))
 
+    def test_one_evidence_row_may_prove_several_criteria(self):
+        rows = [line for line in CLEAN_IMPL.splitlines() if line.startswith("| 1 |") or line.startswith("| 2 |")]
+        merged = CLEAN_IMPL.replace(rows[0] + "\n", "").replace(rows[1], rows[1].replace("| 2 |", "| 1, 2 (both) |", 1))
+        write(self.sprint / "05-implementation.md", merged)
+        code, out = self.run_tool("--step", "05", "--json")
+        self.assertEqual(code, 0, out)
+
     def test_receipt_write_is_idempotent(self):
         code, out = self.run_tool("--step", "03", "--write", "--json")
         self.assertEqual(code, 0, out)

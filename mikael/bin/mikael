@@ -9,6 +9,7 @@ done
 tools=$(cd "$(dirname "$self")/../tools" && pwd)
 root=${MIKAEL_ROOT:-.}
 py=${PYTHON:-python3}
+export PYTHONIOENCODING=${PYTHONIOENCODING:-utf-8}  # tools print →; Windows consoles default to cp1252
 
 cmd=${1:-help}
 [ $# -gt 0 ] && shift

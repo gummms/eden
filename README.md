@@ -7,7 +7,7 @@ one system. Eden is meant to be usable by anyone, not only its first owner.
 | --- | --- | --- | --- |
 | 1 | [Raphael](raphael/README.md) | Second brain: an Obsidian vault template with a validator and importer | Built (phase 1) |
 | 2 | [Gabriel](gabriel/README.md) | Telegram agent: captures text, links and voice into an inbox | Not built (phase 3) |
-| 3 | [Mikael](mikael/README.md) | Harness: a method and tools to build software with agents | Not built (phase 2) |
+| 3 | [Mikael](mikael/README.md) | Harness: a method and tools to build software with agents | Built (phase 2) |
 | 4 | [Uriel](uriel/README.md) | Home server and workstation kit | Not built (phase 4) |
 
 Modules never import each other's code. They meet through the contracts in [contracts/](contracts/README.md).

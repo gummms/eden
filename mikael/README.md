@@ -3,9 +3,10 @@
 A method and tools to build software with agents: Machina Gygax's folder grammar, seven steps, owner gates and
 receipts, fused with theOffice's agent squad, build loop and design toolkit.
 
-**Status:** phase 2b built (the Machina Gygax base) and phase 2c part 1 built (theOffice's roles, loop, skills
-and lessons). Still to do: one sample project through a full cycle. Receipts:
-[2b](../docs/receipts/phase-2b-mikael-base.md), [2c part 1](../docs/receipts/phase-2c-mikael-roles.md).
+**Status:** built. Phase 2b (the Machina Gygax base) and phase 2c (theOffice's roles, loop, skills and lessons,
+and one sample cycle end to end in [examples/wordcount](examples/wordcount)). Receipts:
+[2b](../docs/receipts/phase-2b-mikael-base.md), [2c part 1](../docs/receipts/phase-2c-mikael-roles.md),
+[2c part 2](../docs/receipts/phase-2c-mikael-sample-cycle.md).
 
 ## Standalone setup
 
@@ -75,7 +76,8 @@ proves a delivery in `docs/PROCESS.md`.
 | [roles/](roles/) | Five roles: method plus Claude Code and omp bindings | theOffice agents in Machina Gygax's role shape |
 | [bindings/claude-code/](bindings/claude-code/) | `build-loop.js` workflow, project `CLAUDE.md` | theOffice, adapted |
 | [verifiers/](verifiers/) | `check-ui.mjs`: UI checks in headless Edge or Chrome, for web delivery | theOffice |
-| [lessons/](lessons/) | L01–L09: the measured evidence behind the rules, as Raphael lesson notes | theOffice's test research |
+| [lessons/](lessons/) | L01–L11: the measured evidence behind the rules, as Raphael lesson notes | theOffice's test research; Mikael's own cycles |
+| [examples/wordcount/](examples/wordcount/) | A sample project after one full cycle: CLI and desktop window | Eden |
 
 ## Tests
 

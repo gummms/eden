@@ -29,6 +29,12 @@ need in one message, as parallel tool calls (or one bash call joined with `;`):
 
 Read more later only when the work turns up something new. Lesson: `mikael/lessons/L05-orient-in-two-batches.md`.
 
+## Windows shells
+
+Run `cmd.exe` checks from PowerShell, not Git Bash: Git Bash rewrites `/c` into a path and `cmd.exe` then
+waits for input. Read exit codes with delayed expansion: `cmd.exe /v:on /c "<command> & echo !errorlevel!"`;
+a plain `%errorlevel%` is expanded before the command runs. Lesson: `mikael/lessons/L10-windows-shell-checks.md`.
+
 ## Code graph: explore through the graph, not by reading files
 
 Roles call the **`graphify` CLI through bash**. Never load a graphify skill from a role: it costs more than

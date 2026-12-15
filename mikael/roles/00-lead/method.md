@@ -17,6 +17,8 @@ subagent per task, integrate their reports, and return the step you reached with
 
 ## Owns
 - `.pace/epics/<epic>/sprints/<sprint>/04-tickets.md` and `07-handoff.md`
+- `.pace/epics/<epic>/README.md` and each sprint's `CONTEXT.md`: their descriptive text only (title, outcome,
+  condition, notes); the owner changes `state` and the sprint `status`
 - `docs/ARCHITECTURE.md`: current architecture and binding decisions only, never a status table
 - `docs/decisions/_proposed/` (proposals only)
 - `.pace/handovers/`

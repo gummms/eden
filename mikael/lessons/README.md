@@ -2,7 +2,8 @@
 
 Each lesson is the evidence behind a rule in a role or skill file; the rule keeps only a pointer here. The
 first nine come from theOffice's measured test runs (Claude Code, a one-page web demo, December 2026), imported
-once on 2026-12-15. Numbers are input tokens unless a lesson says otherwise.
+once on 2026-12-15. L10 and later come from Mikael's own cycles, starting with the sample in
+`examples/wordcount`. Numbers are input tokens unless a lesson says otherwise.
 
 Each file is a valid Raphael note (`type: lesson`, `human_check: pending` until the owner reviews it), so a
 project can copy it into its vault's `70-lessons/`.
@@ -18,3 +19,5 @@ project can copy it into its vault's `70-lessons/`.
 | [L07](L07-refresh-the-graph-without-an-llm.md) | Refresh the code graph without an LLM |
 | [L08](L08-one-design-role.md) | One design role, not a UX and a UI split |
 | [L09](L09-a-remark-may-be-a-bug.md) | A remark may be a bug report |
+| [L10](L10-windows-shell-checks.md) | Run cmd.exe checks from PowerShell, with delayed expansion |
+| [L11](L11-toolkits-break-design-arithmetic.md) | A stated fit check catches what design arithmetic misses |

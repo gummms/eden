@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Adapted from Machina Gygax tools/icm_gate.py (MIT, Copyright (c) 2026 Machina Gygax contributors; full notice in mikael/LICENSE-machina-gygax.md). Changes: none; imported at commit 21b9591.
+# Adapted from Machina Gygax tools/icm_gate.py (MIT, Copyright (c) 2026 Machina Gygax contributors; full notice in mikael/LICENSE-machina-gygax.md). Changes: an evidence row may list several criteria ("11, 12"); imported at commit 21b9591.
 """Deterministic, model-free gate for one ICM step.
 
 It checks the mechanical properties that should never be asked of a model:
@@ -266,12 +266,14 @@ def check_implementation(text: str, spec_text: str, path: Path) -> list[dict]:
     seen: set[int] = set()
     for row in data_rows:
         cells = [cell.strip() for cell in row.strip().strip("|").split("|")]
-        if len(cells) < 3 or not cells[0].isdigit():
+        # Mikael: one row may prove several criteria ("11, 12, 13"); trailing words are a note.
+        ids = re.match(r"\d+(?:\s*,\s*\d+)*", cells[0]) if len(cells) >= 3 else None
+        if not ids:
             continue
-        number = int(cells[0])
-        seen.add(number)
-        if len(cells) < 3 or not cells[1] or not cells[2]:
-            out.append(finding("finding", path, f"criterion {number} has no command or observed result", text, row))
+        for number in (int(n) for n in re.findall(r"\d+", ids.group())):
+            seen.add(number)
+            if not cells[1] or not cells[2]:
+                out.append(finding("finding", path, f"criterion {number} has no command or observed result", text, row))
     for number in criteria:
         if number not in seen:
             out.append(finding("finding", path, f"criterion {number} has no evidence row", text, "Evidence"))

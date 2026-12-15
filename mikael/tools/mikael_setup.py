@@ -140,6 +140,7 @@ def scaffold(target: Path, name: str, rigor: str, delivery: str, owner: str, har
         "docs/ARCHITECTURE.md": ("# Architecture\n\nWritten by `00-lead` from `03-spec`: the current architecture and "
                                  "binding decisions only. Status lives in `.pace/`.\n"),
         ".graphifyignore": "\n".join(GRAPH_IGNORE) + "\n",
+        ".gitignore": "graphify-out/\n__pycache__/\n",
         f"{epic_dir}/README.md": render("epic.md", values),
         f"{epic_dir}/01-grilling.md": render("step-grilling.md", values),
         f"{sprint_dir}/CONTEXT.md": render("sprint.md", values),
