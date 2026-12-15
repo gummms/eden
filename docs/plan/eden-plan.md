@@ -57,6 +57,7 @@ These choices shape everything after them. Each has a recommended default so we 
 | D6 | What the bot does when the desktop is off | Queue in the durable inbox · fall back to a cloud model · small model on the laptop CPU | Queue, then fall back to cloud after a set delay (e.g. 6 hours) | Nothing is lost, most work stays local, and the server stays free of models. |
 | D7 | How the work is packaged | Separate repos · one monorepo | Decided: one repo, Eden, with four standalone modules (Raphael, Gabriel, Mikael, Uriel) joined by contracts | One home for the system, while anyone can set up a single module. |
 | D8 | Eden's license | MIT · Apache-2.0 · MIT for code plus CC BY 4.0 for prose | Decided: MIT for code, CC BY 4.0 for prose; credits in CREDITS.md | Matches Machina Gygax, so its material can be adapted with attribution. Copyleft tools are installed, never copied. |
+| D9 | Programming languages | All Python · all Rust · by part | Decided: Rust for the eden CLI and Gabriel; Python (stdlib) for Mikael's imported Machina Gygax tools; shell and compose for Uriel; JavaScript where theOffice already uses it | Gabriel runs 24/7 on 8 GB, so a small Rust binary saves memory, and the CLI ships as one file. Gygax's tools already work and are tested, so rewriting them adds nothing. |
 
 Open questions to settle during the first grilling (step `01-grilling`):
 
@@ -144,7 +145,7 @@ Suggested answers for the onboarding questionnaire:
 - **Name:** Gabriel
 - **Observable result:** the sentence in the Summary.
 - **Delivery type:** `automation` (integration, bot, operational agent).
-- **Stack:** Python 3.10+, python-telegram-bot or aiogram, omp invoked headlessly, JSON or SQLite state file, Docker.
+- **Stack:** Rust with teloxide, omp invoked headlessly, SQLite state file, Docker (decision D9).
 - **Rigor:** `standard` for the agent (like Beacon). The vault itself stays `light` (like Pocket): no judge and no receipts for ordinary notes.
 - **Status home:** `.pace/` step cards `under eden/gabriel/`. Exactly one status home, never also a tracker.
 
@@ -255,7 +256,7 @@ All harness and development work happens on the Windows desktop. The laptop only
 **Setup steps:**
 
 1. **Work inside WSL2 with Debian 13.** Tools, paths and shell then behave as on the server. omp runs natively on Windows too, but the Machina Gygax docs, tools and hooks assume a Unix shell.
-2. **Install the dev tools in WSL2:** omp, Python 3.10+ and Git. Clone Machina Gygax and `eden` (from Forgejo, over the VPN).
+2. **Install the dev tools in WSL2:** omp, the Rust toolchain (rustup), Python 3.10+ and Git. Clone Machina Gygax and `eden` (from Forgejo, over the VPN).
 3. **Join the WireGuard network**, so the desktop reaches Forgejo and the laptop, and the laptop reaches the desktop's model server.
 4. **Serve local models.** Run llama.cpp's `llama-server` (MIT) natively on Windows with CUDA (see the model notes below). It exposes an OpenAI-compatible API; bind it to the VPN address only.
 5. **Route omp roles.** Add a `local` alias in `modelRoles` for capture, curator and reviewer roles. Keep a cloud alias for `42-implementation` until a local model passes your gates on real tickets.
@@ -291,7 +292,7 @@ Every piece of software we run ourselves is open source. Three pieces are not: t
 | Voice transcription | whisper.cpp | MIT |
 | Local language models | llama.cpp running Apache-2.0 models such as IBM Granite or Qwen | MIT; check each model card. Gemma and Llama use their own licenses, not OSI open source. |
 | Battery care | TLP | GPL-2.0 |
-| Bot library | python-telegram-bot or aiogram | LGPL-3.0, MIT |
+| Bot library | teloxide (Rust) | MIT |
 | Vault sync and templates | Git, Obsidian Git plugin, Templater | GPL-2.0, MIT, AGPL-3.0 |
 | Method and tools | Machina Gygax | MIT (code), CC BY 4.0 (prose) |
 | Agent harness | omp (oh-my-pi) | MIT |

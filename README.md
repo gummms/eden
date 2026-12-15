@@ -14,7 +14,7 @@ Modules never import each other's code. They meet through the contracts in [cont
 
 ## Quick start
 
-Not available yet. The root installer lives in [setup/](setup/README.md) and will run each chosen module's own
+Not available yet. The root `eden` binary lives in [cli/](cli/README.md) and will run each chosen module's own
 `install` script.
 
 ## For contributors and agents

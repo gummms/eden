@@ -1,0 +1,34 @@
+# Phase 0 receipt: machine setup
+
+Steps from [docs/plan/eden-plan.md](../plan/eden-plan.md) "Phase 0: foundations", run on the desktop on
+2026-12-15. Approved by the owner on 2026-12-15.
+
+| Step | Result | Evidence |
+| --- | --- | --- |
+| Clone Machina Gygax read-only | Done, commit `21b9591` | `[run]` see [fusion-log.md](../fusion-log.md) |
+| `eden` repository | Public at `github.com/gummms/eden` (SHA-256 object format) | `[run]` `git push` 0094249..277f5e2 |
+| WSL2 Debian | Debian 13.5, default user `gustavo` (no sudo, no password yet) | `[run]` `cat /etc/debian_version` |
+| omp in WSL | 19.6.1 in `~/.local/bin`, installed by the official script (signature verified) | `[run]` `omp --version` |
+| Rust checks (Windows) | rustfmt and clippy components added; cargo-deny 0.22.3 installed. `cargo fmt --check`, `cargo clippy -D warnings`, `cargo deny check licenses` pass on the stub workspace | `[run]` 2026-12-15 |
+| `omp_doctor.py` | 11 checks, 0 fail, 6 warn (no config or sessions before first login) | `[run]` below |
+| Provider login, `omp -p` call | Pending: owner logs in | |
+| `brain` private repository | Pending: needs `gh auth login` | |
+| Obsidian on laptop and phone, `brain` vault | Pending: owner | |
+| Telegram bot and chat ID | Pending: owner, via BotFather | |
+
+```text
+check           status  detail
+python          PASS    3.13.5
+omp             PASS    /home/gustavo/.local/bin/omp
+omp_version     PASS    omp/19.6.1
+agent_dir       WARN    missing: /home/gustavo/.omp/agent
+user_config     WARN    missing: /home/gustavo/.omp/agent/config.yml
+project_config  WARN    missing: /mnt/c/src/me/machina_gygax/.omp/config.yml
+context_file    PASS    /mnt/c/src/me/machina_gygax/AGENTS.md
+mcp             WARN    no mcp.json (fine if you do not use MCP)
+sessions        WARN    missing: /home/gustavo/.omp/agent/sessions
+icm_tree        WARN    no .pace/ tree
+tools           PASS    4 core tools present
+
+11 checks · 0 fail · 6 warn
+```

@@ -1,4 +1,4 @@
-# D010 — Mikael's first full cycle runs on Claude Code; Eden and its modules are built for anyone to use
+# D011 — Mikael's first full cycle runs on Claude Code; Eden and its modules are built for anyone to use
 
 - **Date:** 2026-12-15
 - **Origin:** Owner answer to EDEN_GUIDE.md §10 question 3, 2026-12-15: "theOffice will eventually turn into a

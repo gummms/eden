@@ -23,7 +23,8 @@ adapted material.
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) | ggml-org and contributors | MIT | Uriel (workstation) |
 | [whisper.cpp](https://github.com/ggml-org/whisper.cpp) | ggml-org and contributors | MIT | Gabriel, Uriel |
 | Qwen models | Qwen team, Alibaba | Apache-2.0 (per model card) | Uriel (workstation) |
-| python-telegram-bot or aiogram | Their contributors | LGPL-3.0 or MIT | Gabriel |
+| [teloxide](https://github.com/teloxide/teloxide) | teloxide contributors | MIT | Gabriel |
+| Other Rust crates | Their authors | Listed per crate in `Cargo.lock`; checked by `cargo-deny` | `eden` CLI, Gabriel |
 | Obsidian | The Obsidian team | Proprietary freeware | Raphael (installed by the user) |
 | Templater, Dataview, Obsidian Git | Their contributors | AGPL-3.0, MIT, MIT | Raphael (configured only) |
 | Debian | The Debian Project | DFSG free software | Uriel |

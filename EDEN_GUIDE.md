@@ -51,7 +51,8 @@ approves everything that leaves an inbox.
 | graphify (`graphifyy`), <https://github.com/Graphify-Labs/graphify> | Apache-2.0 (relicensed from MIT in July 2026) | Mikael code graph |
 | llama.cpp, whisper.cpp | MIT | Uriel workstation, Gabriel transcription |
 | Qwen3.6-35B-A3B and other open-weight models | Apache-2.0 (check each model card) | Uriel workstation |
-| python-telegram-bot or aiogram | LGPL-3.0 or MIT | Gabriel (dependency only) |
+| teloxide (Rust Telegram bot framework), <https://github.com/teloxide/teloxide> | MIT | Gabriel |
+| Rust crates in general | Checked by `cargo-deny` against an allowlist (MIT, Apache-2.0, BSD, ISC, Zlib, Unicode) | `eden` CLI, Gabriel |
 | Obsidian | Proprietary freeware | Raphael (installed by the user) |
 | Templater, Dataview, Obsidian Git | AGPL-3.0, MIT, MIT | Raphael (configured, not copied) |
 | Debian, Coolify, Traefik, Forgejo, Pangolin CE, WireGuard, NetBird, Uptime Kuma, restic, TLP | Various (Coolify Apache-2.0, Forgejo GPL-3.0+, Pangolin CE AGPL-3.0, restic BSD-2, Uptime Kuma MIT) | Uriel (installed and configured) |
@@ -69,7 +70,7 @@ free use, change and redistribution, including commercially, as long as credit i
     - CC BY prose (Machina Gygax docs): add a line under the file's title, e.g.
       `Adapted from Machina Gygax, docs/05-process.md, CC BY 4.0. Changes: renamed steps, added the design annex.`
       CC BY requires stating that changes were made.
-2. **Never copy code from GPL, AGPL or LGPL projects** (Forgejo, Pangolin, Templater, python-telegram-bot).
+2. **Never copy code from GPL, AGPL or LGPL projects** (Forgejo, Pangolin, Templater).
    Depend on them, install them, or write configuration (compose files, settings) that runs them. Copying
    their code would force Eden's license to change.
 3. **Unknown license = all rights reserved.** Do not copy anything from intent until its license is verified;
@@ -77,7 +78,9 @@ free use, change and redistribution, including commercially, as long as credit i
 4. **`CREDITS.md` is the single credits file.** Every module README ends with a "Credits" section that points to
    it. Update it in the same commit as any copied or adapted material.
 5. **Names are not endorsements.** Upstream project names appear only to describe compatibility or origin.
-6. **Ask the owner before** adding a dependency with a new license, vendoring any third-party file, or changing
+6. **Rust dependencies are license-checked.** `cargo deny check licenses` runs in CI and fails on any license outside
+   the allowlist in `deny.toml`.
+7. **Ask the owner before** adding a dependency with a new license, vendoring any third-party file, or changing
    `LICENSE`.
 
 ---
@@ -105,7 +108,7 @@ free use, change and redistribution, including commercially, as long as credit i
 | Mikael + Uriel | Local models serve agent roles. Forgejo hosts repos and CI runs on the workstation |
 | All four | The full system in `docs/plan/eden-plan.md` |
 
-A root `eden` setup command asks at most five questions (which modules, project name, vault path, server or not,
+A root `eden` command (a single Rust binary, nothing else to install) asks at most five questions (which modules, project name, vault path, server or not,
 language) and runs each chosen module's own installer. Fuse the ideas of theOffice's `office-setup.sh` (never
 overwrite, report differences) and Machina Gygax's `onboarding/generate_reference.py` (guided questions,
 refuse to overwrite, no network).
@@ -122,7 +125,9 @@ eden/
   AGENTS.md               # contract for agents working in this repo (short; points to this guide)
   CLAUDE.md               # Claude Code entry: "read AGENTS.md and EDEN_GUIDE.md"
   EDEN_GUIDE.md           # this file
-  setup/                  # the root `eden` installer: asks, then calls module installers
+  Cargo.toml              # Rust workspace: cli/ and gabriel/
+  deny.toml               # cargo-deny license allowlist
+  cli/                    # the `eden` binary: setup questions, module installers, `eden raphael validate`
   contracts/              # C1-C5 schemas and docs; the only shared code
   docs/
     plan/eden-plan.md     # exported plan (requirements source)
@@ -153,14 +158,15 @@ Every module folder has the same skeleton: `README.md` (purpose, standalone setu
 - Templates for capture, note, decision, project, daily, lesson.
 - An "Inbox review" Dataview note listing `human_check: pending` (a projection, never a status table).
 - Sync: Git (Obsidian Git) as default; Syncthing documented as the no-server alternative.
-- `raphael validate <vault>`: stdlib Python, checks C1 and C2, exits non-zero on violations.
+- `eden raphael validate <vault>`: part of the Rust `eden` binary, checks C1 and C2, exits non-zero on violations.
 
 **Done when:** `raphael/install <empty-folder>` creates a working vault, `raphael validate` passes on it and
 fails on a broken sample, and nothing else from Eden is needed.
 
 ### 6.2 Gabriel: Telegram agent (difficulty 2)
 
-**Scope:** the bot specified in the plan, sprints `s01`–`s04`.
+**Scope:** the bot specified in the plan, sprints `s01`–`s04`. Written in Rust with teloxide; the durable inbox
+lives in SQLite. One static binary in a small image, built on the workstation and pulled by the server.
 
 - Long polling; allowlist of one chat ID; everything else dropped and logged.
 - Durable inbox keyed by Telegram `update_id`, checkpoints and an effect log, following Machina Gygax's
@@ -189,6 +195,8 @@ module) passes.
 **Base (Machina Gygax):** the ICM grammar (folder = status, frontmatter = state), the seven steps
 (`01-grilling` → `07-handoff`), one owner gate per step, state derived by code (`icm_status`), deterministic
 gates and receipts (`icm_gate`), the optional judge, durable-teammate rules, evidence tags, rigor levels.
+Machina Gygax's tools stay in **Python** (standard library only, as upstream), imported with their MIT notices;
+port one to Rust only if a concrete need appears, and record that as a decision.
 
 **Added from theOffice:**
 
@@ -311,8 +319,9 @@ Eden builds itself with Mikael as soon as Mikael exists.
 | D2 | Vault syncs with Git (private Forgejo repo once Uriel exists) |
 | D3 | Telegram long polling, no webhook |
 | D4 | Hybrid models: local Qwen3.6-35B-A3B for capture, tagging, search, review and `/ask`; a cloud model for coding until a local one passes the gates; monthly cap |
-| D5 | Vault language: **open, ask the owner** |
+| D5 | Vault language: English (`docs/decisions/accepted/D005-vault-language-english.md`) |
 | D6 | When the desktop is off: queue in the durable inbox, cloud fallback after a set delay (default 6 h) |
+| D9 | Languages by part: **Rust** for the `eden` CLI (setup, installers, Raphael's validator) and Gabriel; **Python** (stdlib) for Mikael's imported Machina Gygax tools; **shell and compose** for Uriel; JavaScript stays where theOffice already uses it (`check-ui.mjs`, Claude Code workflows) |
 | Stack | Open source wherever the owner runs it. Closed pieces kept on purpose: the Obsidian app, Telegram's servers, a cloud model (each has an open alternative documented) |
 
 ---
@@ -324,6 +333,8 @@ Eden builds itself with Mikael as soon as Mikael exists.
 - **Never edit theOffice's own folder.** Read from `C:\src\me\theOffice`; write only inside Eden.
 - **Evidence:** claims carry Machina Gygax's tags (`[doc]`, `[code]`, `[run]`, `[INFERENCE]`). Reading is not
   running. "Done when" means a command ran and its output is recorded.
+- **Language rule (D9):** new code goes in the language D9 assigns to its part. Rust code passes `cargo fmt`,
+  `cargo clippy -D warnings` and `cargo deny check`; Python tools use the standard library only.
 - **Standalone first:** each module's tests run with the other modules absent before any integration test.
 - **Secrets:** never in files. Only `.env.example` with placeholder names.
 - **Style:** English; Machina Gygax's Markdown conventions (one `#` per file, relative links, tables for
@@ -340,7 +351,7 @@ Eden builds itself with Mikael as soon as Mikael exists.
 2. The copyright holder line for `LICENSE` (default: "Eden contributors")?
 3. Which harness runs Mikael's first full cycle (Gabriel `s01`): omp, Claude Code, or both for comparison?
 4. Vault language for folder names and frontmatter keys (D5)?
-5. Python tooling: plain `venv` + `pip`, or `uv`?
+5. Release targets for the `eden` binary and Gabriel: Linux x86_64 and Windows x86_64 (default), anything else?
 
 ---
 
