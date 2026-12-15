@@ -169,7 +169,8 @@ Every module folder has the same skeleton: `README.md` (purpose, standalone setu
 - Templates `study-note` (a "Definição" section, collapsed example callouts) and `topic-map` (a Dataview list of
   children sorted by `order`).
 - Inside `10-notes/`, one level of topic folders; deeper hierarchy uses `up:`.
-- Open: PDFs in a vault via Git LFS, or left on cloud storage and linked. Ask the owner.
+- Attachments (PDFs, images): the mapping file chooses per vault whether they are copied in or left where they
+  are and linked. Eden ships no default for anyone's vault; a real import runs on the owner's own instance.
 
 **Done when:** `raphael/install <empty-folder>` creates a working vault, `raphael validate` passes on it and
 fails on a broken sample, the importer passes on a small synthetic sample vault in `raphael/tests/` (never a real
