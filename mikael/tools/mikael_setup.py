@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # Adapted from Machina Gygax onboarding/generate_reference.py, write_project_scaffold() (MIT, Copyright (c) 2026
 # Machina Gygax contributors; full notice in mikael/LICENSE-machina-gygax.md). Changes: rewritten to fill
-# mikael/templates/ instead of inline strings; the tree now follows the rigor matrix (onboarding/03-assembly.md
-# §2.2) and records the delivery type's first proof (§2.1); never overwrites.
+# mikael/templates/ instead of inline strings; the tree follows the rigor matrix (onboarding/03-assembly.md
+# §2.2) and records the delivery type's first proof (§2.1); installs the role roster for one harness
+# (mikael_roles.py); never overwrites.
 """Scaffold a project for Mikael's method at a rigor level.
 
     python3 mikael/tools/mikael_setup.py <target> --name NAME --rigor light|standard|high --delivery TYPE
@@ -15,12 +16,17 @@ from __future__ import annotations
 
 import argparse
 import re
+import shutil
 import sys
 from pathlib import Path
+
+import mikael_roles
 
 TEMPLATES = Path(__file__).resolve().parent.parent / "templates"
 
 RIGORS = ("light", "standard", "high")
+UI_DELIVERIES = {"web", "desktop", "game"}  # the design role switches on only for a user-facing surface
+GRAPH_IGNORE = [".pace/", "docs/", ".claude/", ".omp/", "AGENTS.md", "CLAUDE.md", "DESIGN.md", "PRODUCT.md"]
 
 # onboarding/03-assembly.md §2.1: what usually proves a delivery, and what does not.
 DELIVERY = {
@@ -72,22 +78,50 @@ def light_note(text: str, reason: str) -> str:
     return f"{head}{sep}{title}{nl}{note}{body}"
 
 
-def process_extra(rigor: str, delivery: str) -> str:
+def roster(rigor: str, delivery: str) -> list[str]:
+    roles = ["00-lead", "42-implementation", "60-review"]
+    if rigor != "light":
+        roles.append("10-discovery")
+    if delivery in UI_DELIVERIES:
+        roles.append("15-design")
+    return sorted(roles)
+
+
+def process_extra(rigor: str, delivery: str, harness: str, roles: list[str]) -> str:
     steps, receipts, guard, decisions = RIGOR_ROWS[rigor]
     proof, not_proof = DELIVERY[delivery]
+    verifier = ("`node scripts/check-ui.mjs <every built page>`: overflow at 360/768/1440, control names, focus, "
+                "reduced motion, units, images, console errors. Exit 2 = findings"
+                if delivery == "web" else
+                "none bundled. `00-lead` records the project's own check command in `docs/ARCHITECTURE.md`")
+    loop = ("the `build-loop` workflow (`.claude/workflows/build-loop.js`)" if harness == "claude-code"
+            else "`00-lead`, spawning one fresh subagent per round")
     return (
         "\n## Rigor and delivery\n\n"
         "| Setting | Value |\n| --- | --- |\n"
         f"| Rigor | {rigor} |\n| Steps in play | {steps} |\n| Receipts and judge | {receipts} |\n"
         f"| Guard or hook | {guard} |\n| Decisions in `docs/decisions/` | {decisions} |\n"
         f"| Delivery type | {delivery} |\n| What proves a delivery | {proof} |\n| What does not | {not_proof} |\n"
+        f"| Harness | {harness} |\n| Roster | {', '.join(f'`{r}`' for r in roles)} |\n"
+        "\n## Tools\n\n"
+        "| Tool | Use |\n| --- | --- |\n"
+        f"| Verifier | {verifier} |\n"
+        "| Code graph | `graphify` CLI, if installed (the `tooling` skill); otherwise `grep` |\n"
+        "| State and gates | `mikael status`, `mikael next`, `mikael gate --step NN` |\n"
+        "\n## Routing\n\n"
+        "- `mikael next` names the step; the role that owns its file does the work.\n"
+        "- One task, one fresh agent. Spawn prompts name the task and the files; never a decision the role owns.\n"
+        f"- Step 05 runs as a bounded loop ({loop}): at most 4 rounds, inside 05 only, after the owner "
+        "approves `04-tickets`. The owner's gates after `03-spec` and `06-review` stay.\n"
+        "- Lessons behind these rules: `docs/lessons/`.\n"
     )
 
 
-def scaffold(target: Path, name: str, rigor: str, delivery: str, owner: str) -> list[str]:
+def scaffold(target: Path, name: str, rigor: str, delivery: str, owner: str, harness: str = "claude-code") -> list[str]:
     if target.exists() and any(target.iterdir()):
         raise SystemExit(f"error: {target} is not empty; mikael_setup never overwrites")
     slug = slugify(name)
+    roles = roster(rigor, delivery)
     epic, sprint = f"e01-{slug}", f"s01-{slug}"
     values = {
         "{project}": name,
@@ -102,7 +136,10 @@ def scaffold(target: Path, name: str, rigor: str, delivery: str, owner: str) -> 
     sprint_dir = f"{epic_dir}/sprints/{sprint}"
     files: dict[str, str] = {
         "AGENTS.md": render("AGENTS.md", values),
-        "docs/PROCESS.md": render("PROCESS.md", values) + process_extra(rigor, delivery),
+        "docs/PROCESS.md": render("PROCESS.md", values) + process_extra(rigor, delivery, harness, roles),
+        "docs/ARCHITECTURE.md": ("# Architecture\n\nWritten by `00-lead` from `03-spec`: the current architecture and "
+                                 "binding decisions only. Status lives in `.pace/`.\n"),
+        ".graphifyignore": "\n".join(GRAPH_IGNORE) + "\n",
         f"{epic_dir}/README.md": render("epic.md", values),
         f"{epic_dir}/01-grilling.md": render("step-grilling.md", values),
         f"{sprint_dir}/CONTEXT.md": render("sprint.md", values),
@@ -122,6 +159,11 @@ def scaffold(target: Path, name: str, rigor: str, delivery: str, owner: str) -> 
         files[f"{folder}/{step}.md"] = text
     if rigor == "high":
         files[".pace/gate/gates.json"] = (TEMPLATES / "gates.json").read_text(encoding="utf-8")
+    if delivery == "web":
+        files["scripts/check-ui.mjs"] = (TEMPLATES.parent / "verifiers/check-ui.mjs").read_text(encoding="utf-8")
+    role_files = mikael_roles.plan(target, harness, roles)
+    clash = set(files) & set(role_files)
+    assert not clash, clash
 
     for rel, text in files.items():
         out = target / rel
@@ -130,7 +172,17 @@ def scaffold(target: Path, name: str, rigor: str, delivery: str, owner: str) -> 
     for rel in ("docs/decisions/_proposed", "docs/decisions/accepted", "docs/decisions/_rejected",
                 ".pace/handovers", ".pace/agents"):
         (target / rel).mkdir(parents=True, exist_ok=True)
-    return sorted(files)
+    return sorted(files) + mikael_roles.install(target, harness, roles)
+
+
+def tool_hints(delivery: str) -> list[str]:
+    hints = [] if shutil.which("graphify") else ["optional: install graphify for the code graph (see its own repo)"]
+    if delivery == "web" and not shutil.which("node"):
+        hints.append("install Node 22+ for scripts/check-ui.mjs")
+    if delivery in UI_DELIVERIES:
+        hints.append("design toolkit: install intent and impeccable (mikael/README.md), then run `impeccable init` "
+                     "to write PRODUCT.md")
+    return hints
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -140,11 +192,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--rigor", choices=RIGORS, default="standard")
     parser.add_argument("--delivery", choices=sorted(DELIVERY), default="other")
     parser.add_argument("--owner", default="the owner")
+    parser.add_argument("--harness", choices=mikael_roles.HARNESSES, default="claude-code")
     args = parser.parse_args(argv)
-    written = scaffold(args.target, args.name, args.rigor, args.delivery, args.owner)
-    print(f"{len(written)} files at {args.rigor} rigor in {args.target}")
+    written = scaffold(args.target, args.name, args.rigor, args.delivery, args.owner, args.harness)
+    print(f"{len(written)} files at {args.rigor} rigor for {args.harness} in {args.target}")
     for rel in written:
         print(f"  {rel}")
+    for hint in tool_hints(args.delivery):
+        print(f"TODO {hint}")
     print(f"Next: fill 01-grilling, then run: python3 {Path(__file__).parent / 'icm_status.py'} --root {args.target} next")
     return 0
 

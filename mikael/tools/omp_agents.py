@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Adapted from Machina Gygax tools/omp_agents.py (MIT, Copyright (c) 2026 Machina Gygax contributors; full notice in mikael/LICENSE-machina-gygax.md). Changes: none; imported at commit 21b9591.
+# Adapted from Machina Gygax tools/omp_agents.py (MIT, Copyright (c) 2026 Machina Gygax contributors; full notice in mikael/LICENSE-machina-gygax.md). Changes: a Claude Code model alias (opus, sonnet, haiku, inherit) in .claude/agents/ is not a finding; imported at commit 21b9591.
 """Inspect and validate a project's agent roster.
 
 Scans the places omp looks for task agents under a project root. It does not
@@ -52,7 +52,10 @@ def lint(agent: dict) -> list[dict]:
     if "tools" not in data:
         findings.append({"severity": "finding", "agent": agent["name"], "path": str(path),
                          "message": "missing tools list (defaults to the full built-in set)"})
-    if data.get("model"):
+    # Mikael: Claude Code resolves these aliases itself; it has no modelRoles indirection.
+    claude_alias = agent["source"].replace("\\", "/").startswith(".claude/agents/") and \
+        str(data.get("model")) in {"opus", "sonnet", "haiku", "inherit"}
+    if data.get("model") and not claude_alias:
         findings.append({"severity": "finding", "agent": agent["name"], "path": str(path),
                          "message": "model in the role file; use a modelRoles alias in config instead"})
     if data.get("spawns") and not agent["name"].startswith(("00", "40", "41")):

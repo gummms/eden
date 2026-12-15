@@ -12,6 +12,6 @@ is not copied into every project.
 | `epic.md`, `sprint.md` | `.pace/epics/eNN-slug/README.md`, `.../sprints/sNN-slug/CONTEXT.md` |
 | `step-*.md` | the seven step cards |
 | `decision.md` | `docs/decisions/_proposed/DNNN-slug.md` |
-| `agent-role.md` | `.pace/agents/<id>.md` (roles arrive in phase 2c) |
+| `agent-role.md` | a new role's `method.md`, when a project adds one beyond `mikael/roles/` |
 | `gates.json` | `.pace/gate/gates.json` at high rigor |
 | `handoff.md` | `.pace/handovers/YYYY-MM-DD-subject.md` |
