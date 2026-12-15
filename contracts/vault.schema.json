@@ -74,9 +74,9 @@
       "type": "array",
       "items": {
         "type": "string",
-        "pattern": "^\\[\\[.+\\]\\]$"
+        "pattern": "^(\\[\\[.+\\]\\]|https?://\\S+)$"
       },
-      "description": "Wikilinks to source files"
+      "description": "Wikilinks to source files, or links to files kept elsewhere"
     },
     "articles": {
       "type": "array",

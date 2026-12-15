@@ -1,16 +1,55 @@
 # Raphael
 
-Second brain: an Obsidian vault template with folder grammar, frontmatter schema, templates, review views, sync setup and a validator.
+Second brain: an Obsidian vault template with a folder grammar, a frontmatter schema, templates, review views,
+Git sync, a validator and an importer for existing vaults.
 
-**Status:** not built. Planned for phase 1 in [EDEN_GUIDE.md](../EDEN_GUIDE.md) §7.
+**Status:** built in phase 1 (see [docs/receipts/phase-1-raphael.md](../docs/receipts/phase-1-raphael.md)).
 
 ## Standalone setup
 
-Not available yet. Will be `./install`.
+```sh
+raphael/install ~/brain          # creates a new vault; refuses a folder that is not empty
+eden raphael validate ~/brain    # optional: checks the vault (needs the eden binary)
+```
+
+Then open the folder in Obsidian and install the community plugins Dataview, Templater and Obsidian Git. For
+sync, make the folder a Git repository with a private remote (default), or use Syncthing if you have no server.
+
+## What is in the vault
+
+| Part | Where |
+| --- | --- |
+| Folder grammar and agent rules | [template/AGENTS.md](template/AGENTS.md) |
+| Templates: capture, note, decision, project, daily, lesson, study-note, topic-map | [template/_templates/](template/_templates/) |
+| Review queue, computed from `human_check: pending` | [template/Inbox review.md](<template/Inbox review.md>) |
+| Schema | [contracts/vault.schema.json](../contracts/vault.schema.json) (C1), [contracts/c2-inbox.md](../contracts/c2-inbox.md) (C2) |
+
+## Importing an existing vault
+
+```sh
+eden raphael import --from <old-vault> --to <empty-staging-folder> --map <mapping.toml>
+eden raphael validate <empty-staging-folder>
+```
+
+The importer only reads the old vault; files listed in `skip` are never opened. It turns hand-typed scaffolding
+into frontmatter (navigation blocks into `up` + `order` and generated topic maps, bracket tags into `tags`,
+dates in headings into `captured`, source callouts into `sources`, leading numbers in file names into `order`),
+removes share keys, and writes `_system/import-report.md`. Every imported note gets `human_check: pending`; the
+owner reviews the report and approves the batch. A commented example mapping is
+[tests/sample-map.toml](tests/sample-map.toml), used with the synthetic vault in
+[tests/sample-source/](tests/sample-source/).
+
+## Tests
+
+```sh
+cargo test -p eden                              # validator and importer, from the repo root
+EDEN=target/debug/eden sh raphael/tests/install.sh
+```
 
 ## Integrations
 
-See the "What each combination adds" table in [EDEN_GUIDE.md](../EDEN_GUIDE.md) §4.
+With Gabriel, captures land in `00-inbox/` as schema-valid notes. With Mikael, lessons and decisions become
+notes. See [EDEN_GUIDE.md](../EDEN_GUIDE.md) §4.
 
 ## Credits
 

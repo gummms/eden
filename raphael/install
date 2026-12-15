@@ -1,4 +1,33 @@
 #!/bin/sh
-# Raphael installer. Not built yet (phase 1).
-echo "Raphael is not built yet (phase 1). See raphael/README.md." >&2
-exit 1
+# Raphael installer: creates a new vault from the template. Needs only a POSIX shell.
+# Usage: raphael/install <folder>
+# The folder must not exist or must be empty; nothing is ever overwritten.
+set -eu
+
+here=$(cd "$(dirname "$0")" && pwd)
+target=${1:-}
+
+if [ -z "$target" ]; then
+    echo "usage: $0 <folder>" >&2
+    exit 2
+fi
+if [ -e "$target" ] && [ -n "$(ls -A "$target" 2>/dev/null)" ]; then
+    echo "error: $target is not empty; Raphael installs only into a new or empty folder" >&2
+    exit 1
+fi
+
+mkdir -p "$target"
+cp -R "$here/template/." "$target/"
+
+echo "Vault created at $target"
+if command -v eden >/dev/null 2>&1; then
+    eden raphael validate "$target"
+else
+    echo "Optional: install the eden CLI and run: eden raphael validate $target"
+fi
+cat <<MSG
+Next:
+  1. Open $target as a vault in Obsidian.
+  2. Install the community plugins Dataview, Templater and Obsidian Git (Settings > Community plugins).
+  3. Optional, for Git sync: cd $target && git init && git remote add origin <your private repo URL>
+MSG

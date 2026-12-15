@@ -1,0 +1,21 @@
+# Mapping for the synthetic sample vault in raphael/tests/sample-source/.
+nav_heading = "Related topics"
+source_callout = "Source"
+article_pattern = '^art\.?\s*(\d+)'
+utc_offset = "-03:00"
+attachments = "copy"
+skip = ["Misc/"]
+
+[renames]
+"Social Egineering" = "Social Engineering"
+
+[[folder]]
+from = "Notes/Security"
+to = "10-notes/security"
+up = "Security"
+tags = ["security"]
+
+[[folder]]
+from = "Notes/Law"
+to = "10-notes/law"
+up = "{parent}"

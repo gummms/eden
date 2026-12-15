@@ -1,0 +1,209 @@
+//! Raphael's done-when (EDEN_GUIDE.md §6.1): a fresh vault validates, a broken one fails, and the importer
+//! converts the synthetic sample vault without touching it. Runs with no other Eden module present.
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+
+fn repo() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .to_path_buf()
+}
+
+fn eden(args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_eden"))
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+fn scratch(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("eden-test-{}-{name}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    dir
+}
+
+fn copy_tree(from: &Path, to: &Path) {
+    fs::create_dir_all(to).unwrap();
+    for entry in fs::read_dir(from).unwrap() {
+        let entry = entry.unwrap();
+        let target = to.join(entry.file_name());
+        if entry.file_type().unwrap().is_dir() {
+            copy_tree(&entry.path(), &target);
+        } else {
+            fs::copy(entry.path(), target).unwrap();
+        }
+    }
+}
+
+/// Every file under `dir` with its bytes, to prove a folder did not change.
+fn snapshot(dir: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
+    let mut out = BTreeMap::new();
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(d) = stack.pop() {
+        for e in fs::read_dir(&d).unwrap() {
+            let p = e.unwrap().path();
+            if p.is_dir() {
+                stack.push(p);
+            } else {
+                out.insert(p.clone(), fs::read(&p).unwrap());
+            }
+        }
+    }
+    out
+}
+
+fn text(o: &Output) -> String {
+    format!(
+        "{}{}",
+        String::from_utf8_lossy(&o.stdout),
+        String::from_utf8_lossy(&o.stderr)
+    )
+}
+
+#[test]
+fn fresh_vault_from_template_passes() {
+    let vault = scratch("fresh");
+    copy_tree(&repo().join("raphael/template"), &vault);
+    let out = eden(&["raphael", "validate", vault.to_str().unwrap()]);
+    assert!(out.status.success(), "{}", text(&out));
+}
+
+#[test]
+fn broken_vault_fails_with_each_problem() {
+    let out = eden(&[
+        "raphael",
+        "validate",
+        repo().join("raphael/tests/broken-vault").to_str().unwrap(),
+    ]);
+    let report = text(&out);
+    assert_eq!(out.status.code(), Some(1), "{report}");
+    for expected in [
+        "70-lessons/: required folder is missing",
+        "missing required key `source`",
+        "`type` must be one of",
+        "`captured` must be a date-time",
+        "`tags` must be a list",
+        "inbox note must have `human_check: pending`",
+        "more than one level of topic folders",
+    ] {
+        assert!(
+            report.contains(expected),
+            "missing `{expected}` in:\n{report}"
+        );
+    }
+}
+
+#[test]
+fn import_converts_the_sample_vault() {
+    let source = repo().join("raphael/tests/sample-source");
+    let map = repo().join("raphael/tests/sample-map.toml");
+    let stage = scratch("stage");
+    let before = snapshot(&source);
+
+    let out = eden(&[
+        "raphael",
+        "import",
+        "--from",
+        source.to_str().unwrap(),
+        "--to",
+        stage.to_str().unwrap(),
+        "--map",
+        map.to_str().unwrap(),
+    ]);
+    assert!(out.status.success(), "{}", text(&out));
+    assert_eq!(before, snapshot(&source), "the source vault changed");
+
+    let out = eden(&["raphael", "validate", stage.to_str().unwrap()]);
+    assert!(
+        out.status.success(),
+        "staging does not validate: {}",
+        text(&out)
+    );
+
+    let read =
+        |rel: &str| fs::read_to_string(stage.join(rel)).unwrap_or_else(|_| panic!("{rel} missing"));
+    let basics = read("10-notes/security/Security Basics.md");
+    for expected in [
+        "source: import",
+        "human_check: pending",
+        "captured: 2026-06-01T17:30-03:00",
+        "- access-control",
+        "up: '[[Security]]'",
+        "order: 1\n",
+        "- https://example.org/handbook.pdf",
+        "- basics",
+        "[[Malware]]",
+        "[[Social Engineering|social attacks]]",
+    ] {
+        assert!(
+            basics.contains(expected),
+            "missing `{expected}` in:\n{basics}"
+        );
+    }
+    assert!(!basics.contains("share_link"), "share keys kept");
+    assert_eq!(
+        basics.matches("## Entities").count(),
+        1,
+        "duplicate section kept"
+    );
+
+    let malware = read("10-notes/security/Malware.md");
+    assert!(
+        malware.contains("order: '1.1'") && malware.contains("[[Security Basics#Definição]]"),
+        "{malware}"
+    );
+    let statute = read("10-notes/law/Statute.md");
+    assert!(
+        statute.contains("up: '[[Law]]'") && statute.contains("- 12\n- 80"),
+        "{statute}"
+    );
+    read("10-notes/security/Social Engineering.md");
+    read("10-notes/_maps/Security.md");
+    read("10-notes/_maps/Law.md");
+    read("_attachments/diagram.png");
+
+    for rel in [
+        "10-notes/security/Security Basics.md",
+        "10-notes/security/Malware.md",
+    ] {
+        assert!(
+            !read(rel).contains("Related topics"),
+            "navigation block kept in {rel}"
+        );
+    }
+    let report = read("_system/import-report.md");
+    for expected in [
+        "`Misc/API Keys.md`: listed in skip, not opened",
+        "`Loose.md`: no folder mapping",
+        "`[[Future Note]]`",
+        "removed duplicated section \"Entities\"",
+        "## Shared notes",
+    ] {
+        assert!(
+            report.contains(expected),
+            "missing `{expected}` in report:\n{report}"
+        );
+    }
+    assert!(
+        !snapshot(&stage)
+            .values()
+            .any(|b| String::from_utf8_lossy(b).contains("SECRET-DO-NOT-READ"))
+    );
+
+    // A second run never overwrites.
+    let again = eden(&[
+        "raphael",
+        "import",
+        "--from",
+        source.to_str().unwrap(),
+        "--to",
+        stage.to_str().unwrap(),
+        "--map",
+        map.to_str().unwrap(),
+    ]);
+    assert_eq!(again.status.code(), Some(2), "{}", text(&again));
+}
