@@ -13,8 +13,8 @@ Steps from [docs/plan/eden-plan.md](../plan/eden-plan.md) "Phase 0: foundations"
 | `omp_doctor.py` | 11 checks, 0 fail, 6 warn (no config or sessions before first login) | `[run]` below |
 | Local model server (smoke test) | llama.cpp b13335 (CUDA 13.5, Windows) in `%USERPROFILE%\llama.cpp`, Qwen3-4B-Instruct-2507 Q4_K_M (Apache-2.0) in `%USERPROFILE%\models`, all layers on the RTX 3060, bound to the WSL host address only | `[run]` `GET /health` returned `{"status":"ok"}` |
 | `omp -p` call, no login | omp provider `workstation` in `~/.omp/agent/models.yml` (`auth: none`) answered "Eden phase 0 ok" in 5.1 s | `[run]` `omp -p --model workstation/qwen3-4b-smoke ...`, exit 0 |
-| `brain` private repository | Pending: needs `gh auth login` | |
-| Obsidian on laptop and phone, `brain` vault | Pending: owner | |
+| `brain` private repository | Done, empty, at `github.com/gummms/brain` | `[run]` `gh repo create --private` |
+| Obsidian | Installed by the owner. The `brain` vault is created by Raphael's installer in phase 1, not by hand | `[doc]` owner, 2026-12-15 |
 | Telegram bot and chat ID | Pending: owner, via BotFather | |
 
 ```text
