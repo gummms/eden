@@ -87,6 +87,7 @@ static BRACKET_ITEM: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[([^\[\]]+
 static MD_LINK_URL: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\]\((https?://[^)\s]+)\)").unwrap());
 static BARE_URL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?:^|\s)(https?://\S+)").unwrap());
+static CALLOUT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^>\s*\[!").unwrap());
 static OFFSET: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(Z|[+-]\d{2}:\d{2})$").unwrap());
 
 const EDEN_KEYS: [&str; 10] = [
@@ -518,10 +519,10 @@ fn convert(body: &str, map: &Map, article: Option<&Regex>) -> Converted {
             c.nav_blocks += 1;
             continue;
         }
-        // Source callout: `> [!type] <title containing the marker>` and its `>` lines.
+        // Source callout: `> [!type] <title containing the marker>` (or `>[!type]`) and its `>` lines.
         if let Some(marker) = &map.source_callout {
             let t = line.trim_start();
-            if t.starts_with("> [!") && t.to_lowercase().contains(&marker.to_lowercase()) {
+            if CALLOUT.is_match(t) && t.to_lowercase().contains(&marker.to_lowercase()) {
                 while i < lines.len() && lines[i].trim_start().starts_with('>') {
                     collect_sources(lines[i], &mut c.sources);
                     i += 1;

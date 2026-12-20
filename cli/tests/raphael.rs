@@ -161,6 +161,11 @@ fn import_converts_the_sample_vault() {
         statute.contains("up: '[[Law]]'") && statute.contains("- 12\n- 80"),
         "{statute}"
     );
+    // Finding 2: a callout with no space after `>` is still a source callout.
+    assert!(
+        statute.contains("- '[[statute.pdf]]'") && !statute.contains("[!abstract]"),
+        "{statute}"
+    );
     read("10-notes/security/Social Engineering.md");
     read("10-notes/_maps/Security.md");
     read("10-notes/_maps/Law.md");

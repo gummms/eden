@@ -3,3 +3,6 @@
 ## Definição
 
 A statute about public servants. Covers leave in [[Statute#Definição]].
+
+>[!abstract] **[[statute.pdf|Source: STATUTE]]**
+>Full text of the statute.
