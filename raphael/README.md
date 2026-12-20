@@ -26,8 +26,16 @@ sync, make the folder a Git repository with a private remote (default), or use S
 
 ## Importing an existing vault
 
+Import from a copy of the old vault that keeps file times: a note with no date in a heading gets its file's
+modified time as `captured`, and a plain copy resets it to the copy's time.
+
 ```sh
-eden raphael import --from <old-vault> --to <empty-staging-folder> --map <mapping.toml>
+cp -Rp <old-vault> <copy>                                   # Linux, WSL, macOS
+robocopy <old-vault> <copy> /E /COPY:DAT /DCOPY:T           # Windows
+```
+
+```sh
+eden raphael import --from <copy> --to <empty-staging-folder> --map <mapping.toml>
 eden raphael validate <empty-staging-folder>
 ```
 
