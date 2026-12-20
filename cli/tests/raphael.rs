@@ -187,7 +187,14 @@ fn import_converts_the_sample_vault() {
         "{statute}"
     );
     read("10-notes/security/Social Engineering.md");
-    read("10-notes/_maps/Security.md");
+    // Finding 7: generated maps, like file-time dates, use the mapping's utc_offset.
+    let map_note = read("10-notes/_maps/Security.md");
+    assert!(
+        map_note
+            .lines()
+            .any(|l| l.starts_with("captured: ") && l.ends_with("-03:00")),
+        "{map_note}"
+    );
 
     // Finding 3: folder notes are topics; `Categories/` is transparent; no map competes with a topic note.
     let law = read("10-notes/law/Law.md");

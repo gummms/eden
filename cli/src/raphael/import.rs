@@ -364,7 +364,7 @@ fn import(from: &Path, to: &Path, map: &Map) -> Result<Report, String> {
                     .filter(|s| DATE_TIME.is_match(s))
                     .map(str::to_owned)
             })
-            .unwrap_or_else(|| modified(&p.path));
+            .unwrap_or_else(|| modified(&p.path, &map.utc_offset));
         let mut tags: Vec<String> = f.tags.clone();
         tags.extend(existing_tags(old.get("tags")));
         tags.extend(c.tags);
@@ -448,7 +448,10 @@ fn import(from: &Path, to: &Path, map: &Map) -> Result<Report, String> {
             continue;
         }
         let rel = format!("10-notes/_maps/{up}.md");
-        write(&to.join(&rel), &topic_map(up, sources, &modified_now()))?;
+        write(
+            &to.join(&rel),
+            &topic_map(up, sources, &modified_now(&map.utc_offset)),
+        )?;
         report.maps.push(format!("`{rel}`"));
         written.push((rel, to.join(format!("10-notes/_maps/{up}.md"))));
     }
@@ -847,27 +850,39 @@ fn write(path: &Path, text: &str) -> Result<(), String> {
     fs::write(path, text).map_err(|e| format!("cannot write {}: {e}", path.display()))
 }
 
-fn modified(path: &Path) -> String {
+fn modified(path: &Path, offset: &str) -> String {
     let secs = fs::metadata(path)
         .and_then(|m| m.modified())
         .ok()
         .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
         .map_or(0, |d| d.as_secs());
-    iso_utc(secs)
+    iso(secs, offset)
 }
 
-fn modified_now() -> String {
-    iso_utc(
+fn modified_now(offset: &str) -> String {
+    iso(
         std::time::SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_or(0, |d| d.as_secs()),
+        offset,
     )
 }
 
-/// Seconds since 1970 as `YYYY-MM-DDTHH:MMZ` (civil-from-days, proleptic Gregorian).
-fn iso_utc(secs: u64) -> String {
-    let days = (secs / 86_400) as i64;
-    let (hh, mm) = ((secs % 86_400) / 3600, (secs % 3600) / 60);
+/// Seconds since 1970 as local time `YYYY-MM-DDTHH:MM<offset>`, for an offset already checked to be `Z` or
+/// `±HH:MM` (civil-from-days, proleptic Gregorian).
+fn iso(secs: u64, offset: &str) -> String {
+    let shift = match offset.as_bytes().first() {
+        Some(&sign @ (b'+' | b'-')) => {
+            let h: i64 = offset[1..3].parse().unwrap_or(0);
+            let m: i64 = offset[4..6].parse().unwrap_or(0);
+            let s = h * 3600 + m * 60;
+            if sign == b'-' { -s } else { s }
+        }
+        _ => 0,
+    };
+    let secs = secs as i64 + shift;
+    let days = secs.div_euclid(86_400);
+    let (hh, mm) = (secs.rem_euclid(86_400) / 3600, secs.rem_euclid(3600) / 60);
     let z = days + 719_468;
     let era = z.div_euclid(146_097);
     let doe = z - era * 146_097;
@@ -877,7 +892,7 @@ fn iso_utc(secs: u64) -> String {
     let d = doy - (153 * mp + 2) / 5 + 1;
     let m = if mp < 10 { mp + 3 } else { mp - 9 };
     let y = yoe + era * 400 + i64::from(m <= 2);
-    format!("{y:04}-{m:02}-{d:02}T{hh:02}:{mm:02}Z")
+    format!("{y:04}-{m:02}-{d:02}T{hh:02}:{mm:02}{offset}")
 }
 
 fn render(r: &Report, from: &Path, attachments: &Attachments) -> String {
@@ -953,7 +968,9 @@ mod tests {
 
     #[test]
     fn epoch_dates() {
-        assert_eq!(iso_utc(0), "1970-01-01T00:00Z");
-        assert_eq!(iso_utc(1_781_049_600), "2026-06-10T00:00Z");
+        assert_eq!(iso(0, "Z"), "1970-01-01T00:00Z");
+        assert_eq!(iso(0, "-03:00"), "1969-12-31T21:00-03:00");
+        assert_eq!(iso(1_781_049_600, "+05:30"), "2026-06-10T05:30+05:30");
+        assert_eq!(iso(1_781_049_600, "Z"), "2026-06-10T00:00Z");
     }
 }
