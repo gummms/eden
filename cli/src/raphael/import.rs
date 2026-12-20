@@ -41,6 +41,9 @@ struct Map {
     /// Note renames applied after leading numbers are removed: old name = new name.
     #[serde(default)]
     renames: BTreeMap<String, String>,
+    /// Title of a heading that only held bracket tags; dropped once its section is empty.
+    #[serde(default = "tags_heading")]
+    tags_heading: String,
     /// Container folder names (e.g. "Categories") skipped when `{parent}` looks for a note's topic.
     #[serde(default)]
     transparent: Vec<String>,
@@ -74,6 +77,9 @@ struct FolderMap {
 fn utc() -> String {
     "Z".into()
 }
+fn tags_heading() -> String {
+    "Tags".into()
+}
 fn note_type() -> String {
     "note".into()
 }
@@ -90,6 +96,9 @@ static BRACKET_ITEM: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[([^\[\]]+
 static MD_LINK_URL: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\]\((https?://[^)\s]+)\)").unwrap());
 static BARE_URL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?:^|\s)(https?://\S+)").unwrap());
+static RULE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$").unwrap()
+});
 static CALLOUT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^>\s*\[!").unwrap());
 static OFFSET: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(Z|[+-]\d{2}:\d{2})$").unwrap());
 
@@ -576,26 +585,52 @@ fn convert(body: &str, map: &Map, article: Option<&Regex>) -> Converted {
             fence = !fence;
         }
         if !fence && HEADING.is_match(line) {
-            flush(&mut section, &mut out, &mut seen, &mut c.duplicates);
+            flush(
+                &mut section,
+                &mut out,
+                &mut seen,
+                &mut c.duplicates,
+                &map.tags_heading,
+            );
         }
         section.push(line);
     }
-    flush(&mut section, &mut out, &mut seen, &mut c.duplicates);
-    c.body = out.join("\n").trim_start_matches('\n').to_string();
+    flush(
+        &mut section,
+        &mut out,
+        &mut seen,
+        &mut c.duplicates,
+        &map.tags_heading,
+    );
+    c.body = drop_empty_rules(out)
+        .join("\n")
+        .trim_start_matches('\n')
+        .to_string();
     if !c.body.is_empty() && !c.body.ends_with('\n') {
         c.body.push('\n');
     }
     c
 }
 
-/// Moves one section to `out`, unless it is a heading section identical to an earlier one.
+/// Moves one section to `out`, unless it is a heading section identical to an earlier one, or the tags
+/// heading left with nothing under it but blank lines and rules.
 fn flush<'a>(
     section: &mut Vec<&'a str>,
     out: &mut Vec<&'a str>,
     seen: &mut BTreeSet<String>,
     dups: &mut Vec<String>,
+    tags_heading: &str,
 ) {
     if section.is_empty() {
+        return;
+    }
+    let empty_tags = HEADING.captures(section[0]).is_some_and(|h| {
+        h[2].trim().trim_end_matches('#').trim().to_lowercase() == tags_heading.to_lowercase()
+    }) && section[1..]
+        .iter()
+        .all(|l| l.trim().is_empty() || RULE.is_match(l));
+    if empty_tags {
+        section.clear(); // its bracket line is now `tags:`
         return;
     }
     let key = section.join("\n").trim().to_string();
@@ -605,6 +640,44 @@ fn flush<'a>(
         out.append(section);
     }
     section.clear();
+}
+
+/// Drops horizontal rules that frame nothing once blocks are removed: a rule at the top or bottom of the body,
+/// or one after another rule with only blank lines between. A `---` right under text is a setext heading
+/// underline, not a rule, and is kept.
+fn drop_empty_rules(lines: Vec<&str>) -> Vec<&str> {
+    let mut out: Vec<&str> = Vec::new();
+    let mut open_rule: Option<usize> = None; // the last kept rule, while only blank lines follow it
+    let mut content = false;
+    let mut fence = false;
+    for line in lines {
+        if line.trim_start().starts_with("```") {
+            fence = !fence;
+        }
+        let under_text = out
+            .last()
+            .is_some_and(|l| !l.trim().is_empty() && !HEADING.is_match(l) && !RULE.is_match(l));
+        if !fence && !under_text && RULE.is_match(line) {
+            match open_rule {
+                Some(i) => out.truncate(i + 1),
+                None if !content => {}
+                None => {
+                    open_rule = Some(out.len());
+                    out.push(line);
+                }
+            }
+            continue;
+        }
+        if !line.trim().is_empty() {
+            open_rule = None;
+            content = true;
+        }
+        out.push(line);
+    }
+    if let Some(i) = open_rule {
+        out.truncate(i);
+    }
+    out
 }
 
 fn collect_sources(line: &str, sources: &mut Vec<String>) {
@@ -852,6 +925,18 @@ mod tests {
     fn slugs() {
         assert_eq!(slug("Segurança da Informação"), "seguranca-da-informacao");
         assert_eq!(slug("legislação"), "legislacao");
+    }
+
+    #[test]
+    fn rules_framing_nothing_are_dropped() {
+        let body = |s: &str| drop_empty_rules(s.split('\n').collect()).join("\n");
+        assert_eq!(
+            body("---\n\nText\n\n---\n\n\n---\n\nMore\n\n---\n"),
+            "\nText\n\n---\n\nMore\n"
+        );
+        // A setext underline is a heading, and rules inside code stay.
+        assert_eq!(body("Title\n---\n\nText"), "Title\n---\n\nText");
+        assert_eq!(body("```\n---\n```"), "```\n---\n```");
     }
 
     #[test]

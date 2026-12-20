@@ -32,14 +32,14 @@ eden raphael validate <empty-staging-folder>
 ```
 
 The importer only reads the old vault; files listed in `skip` are never opened. It turns hand-typed scaffolding
-into frontmatter (navigation blocks into `up` + `order` and generated topic maps, bracket tags into `tags`,
-dates in headings into `captured`, source callouts into `sources`, leading numbers in file names into `order`),
-removes share keys, and writes `_system/import-report.md`. A note named like its folder (`Law/Law.md`) is that
-folder's topic note: the notes below it get `up` to it and it lists them, so no separate map is generated.
-Container folders listed in `transparent` (such as `Categories`) are skipped when finding a parent. Every imported note gets `human_check: pending`; the
-owner reviews the report and approves the batch. A commented example mapping is
-[tests/sample-map.toml](tests/sample-map.toml), used with the synthetic vault in
-[tests/sample-source/](tests/sample-source/).
+into frontmatter (navigation blocks into `up` + `order` and generated topic maps, bracket tags into `tags`, dates
+in headings into `captured`, source callouts into `sources`, leading numbers in file names into `order`), removes
+share keys, an emptied `Tags` heading and rules left framing nothing, and writes `_system/import-report.md`. A
+note named like its folder (`Law/Law.md`) is that folder's topic note: the notes below it get `up` to it and it
+lists them, so no separate map is generated. Container folders listed in `transparent` (such as `Categories`) are
+skipped when finding a parent. Every imported note gets `human_check: pending`; the owner reviews the report and
+approves the batch. A commented example mapping is [tests/sample-map.toml](tests/sample-map.toml), used with the
+synthetic vault in [tests/sample-source/](tests/sample-source/).
 
 ## Tests
 

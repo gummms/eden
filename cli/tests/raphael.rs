@@ -161,6 +161,11 @@ fn import_converts_the_sample_vault() {
         statute.contains("up: '[[Law]]'") && statute.contains("- 12\n- 80"),
         "{statute}"
     );
+    // Finding 4: the emptied tags heading and the rules that framed removed blocks are gone.
+    assert!(
+        !statute.contains("Tags") && statute.lines().filter(|l| *l == "---").count() == 2,
+        "{statute}"
+    );
     // Finding 2: a callout with no space after `>` is still a source callout.
     assert!(
         statute.contains("- '[[statute.pdf]]'") && !statute.contains("[!abstract]"),

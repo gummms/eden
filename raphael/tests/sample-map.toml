@@ -5,6 +5,8 @@ article_pattern = '^art\.?\s*(\d+)'
 utc_offset = "-03:00"
 attachments = "copy"
 skip = ["Misc/"]
+# Heading that only holds the bracket-tag line; dropped once that line becomes `tags:`. Default "Tags".
+tags_heading = "Tags"
 # Container folders that are not topics: `{parent}` looks past them to the next folder up. A note named like
 # its folder (`Law/Law.md`) is that folder's topic note: it lists its children, and no map is generated for it.
 transparent = ["Categories"]
