@@ -185,7 +185,8 @@ and `[run]` evidence. Then ask the owner to approve pushing Eden.
 
 ## 6. After the split
 
-- **Local layout:** clone Mikael to `C:\src\me\mikael`. Tuning sessions run there, not in Eden.
+- **Local layout:** Mikael lives at `C:\src\me\mikael` (WSL: `/mnt/c/src/me/mikael`). Tuning sessions run there,
+  not in Eden. Every angel that splits later goes next to it, at `C:\src\me\<angel>` (owner, 2026-12-20).
 - **Bumping the pin:** tag a Mikael release → in Eden, change the tag and commit in `angels.toml` → run
   `eden angels sync mikael` and the integration test → commit with the old and new tags in the message. Never
   point Eden at Mikael's `main`.

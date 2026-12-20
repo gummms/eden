@@ -1,7 +1,7 @@
 # Phase 2c receipt, part 2: one sample cycle end to end
 
 The last item of Mikael's done-when (EDEN_GUIDE.md §6.3): a sample project completes one cycle. Sample:
-[`mikael/examples/wordcount`](../../mikael/examples/wordcount), a word-count CLI with a desktop window, scaffolded
+[`mikael/examples/wordcount`](https://github.com/gummms/mikael/tree/db85da10c1dfff2a2e191e7fdb03f6de886be8f5a775bfbf5a6e8c9600020f8c/examples/wordcount), a word-count CLI with a desktop window, scaffolded
 with `mikael setup --rigor standard --delivery desktop --harness claude-code` and run on 2026-12-15.
 
 | Check | Result | Evidence |
@@ -57,3 +57,5 @@ notifications.
 | `cmd.exe` checks hung under Git Bash; `%errorlevel%` read stale | Lesson L10, rule in the `tooling` skill |
 | Design arithmetic missed the toolkit's real button height | Lesson L11 |
 | Build output left untracked | `mikael setup` writes a `.gitignore` |
+
+Links updated after the split (D017).

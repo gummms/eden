@@ -8,6 +8,8 @@ contract.
   `LICENSE`, or deciding anything still open in [docs/decisions/_proposed/](docs/decisions/_proposed/).
 - **Licenses:** copy or adapt only MIT, BSD, Apache-2.0 or CC BY material, with notices kept. Never copy GPL,
   AGPL or LGPL code. Unknown license means do not copy. Update [CREDITS.md](CREDITS.md) in the same commit.
+- **Mikael:** it lives in its own repository (D017), installed by `eden angels sync` at the pin in
+  [angels.toml](angels.toml). Never write inside `../mikael` or `.angels/`; changes to Mikael happen in its repository.
 - **Imports:** every import from Machina Gygax or theOffice gets a line in [docs/fusion-log.md](docs/fusion-log.md).
   Never write inside `../machina_gygax` or `../theOffice`.
 - **Evidence:** tag claims `[doc]`, `[code]`, `[run]` or `[INFERENCE]`. "Done" means a command ran and its output

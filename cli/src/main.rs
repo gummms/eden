@@ -3,6 +3,7 @@ use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
 
+mod angels;
 mod raphael;
 
 #[derive(Parser)]
@@ -17,6 +18,15 @@ enum Command {
     /// Raphael, the second-brain vault
     #[command(subcommand)]
     Raphael(RaphaelCommand),
+    /// Angels that live in their own repositories, pinned in angels.toml
+    #[command(subcommand)]
+    Angels(AngelsCommand),
+}
+
+#[derive(Subcommand)]
+enum AngelsCommand {
+    /// Install each pinned angel (or only NAME) into .angels/, from Eden's root
+    Sync { name: Option<String> },
 }
 
 #[derive(Subcommand)]
@@ -39,6 +49,9 @@ fn main() -> ExitCode {
         Command::Raphael(RaphaelCommand::Validate { vault }) => raphael::validate::run(&vault),
         Command::Raphael(RaphaelCommand::Import { from, to, map }) => {
             raphael::import::run(&from, &to, &map)
+        }
+        Command::Angels(AngelsCommand::Sync { name }) => {
+            angels::run(std::path::Path::new("."), name.as_deref())
         }
     };
     match result {

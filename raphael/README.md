@@ -48,7 +48,7 @@ EDEN=target/debug/eden sh raphael/tests/install.sh
 
 ## Integrations
 
-With Gabriel, captures land in `00-inbox/` as schema-valid notes. With Mikael, lessons and decisions become
+With Gabriel, captures land in `00-inbox/` as schema-valid notes. With [Mikael](https://github.com/gummms/mikael), lessons and decisions become
 notes. See [EDEN_GUIDE.md](../EDEN_GUIDE.md) §4.
 
 ## Credits

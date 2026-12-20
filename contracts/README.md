@@ -9,7 +9,7 @@ bumps its major version and is recorded in [docs/decisions/](../docs/decisions/)
 | C2 Inbox | 0.1.0 (stub) | Raphael | [c2-inbox.md](c2-inbox.md) | Gabriel, Mikael |
 | C3 Model endpoint | 0.1.0 (stub) | Uriel | [c3-model-endpoint.md](c3-model-endpoint.md) | Gabriel, Mikael |
 | C4 Deployable service | 0.1.0 (stub) | Uriel | [c4-deployable-service.md](c4-deployable-service.md) | Gabriel |
-| C5 Method tree | 0.1.0 (stub) | Mikael | [c5-method-tree.md](c5-method-tree.md) | Any project built with Mikael |
+| C5 Method tree | 0.1.0 (stub) | Mikael (external, D017) | [c5-method-tree.md](c5-method-tree.md): a pointer to Mikael's spec at the pinned tag | Any project built with Mikael, including Gabriel |
 
 Stubs hold the shape from [EDEN_GUIDE.md](../EDEN_GUIDE.md) §4 and the plan. The owning module's phase turns each
 into a tested 1.0.0.

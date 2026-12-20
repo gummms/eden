@@ -11,3 +11,5 @@ plain `python3`.
 
 ## Supersedes / superseded by
 None.
+
+Copied to Mikael on 2026-12-20; Mikael's copy is the live one (D017).

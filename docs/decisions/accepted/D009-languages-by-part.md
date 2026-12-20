@@ -24,3 +24,5 @@ for Mikael's imported Machina Gygax tools; shell and compose for Uriel; JavaScri
 
 ## Supersedes / superseded by
 Supersedes the proposed D012 "Rust or Python" (never accepted).
+
+Its Python part (Mikael's tools) is also recorded in Mikael since 2026-12-20 (D017); the Rust part stays live here.

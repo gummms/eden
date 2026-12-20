@@ -24,3 +24,5 @@ graphify runs under omp.
 
 ## Supersedes / superseded by
 Closes the open question in EDEN_GUIDE.md §6.3.
+
+Copied to Mikael on 2026-12-20; Mikael's copy is the live one (D017).

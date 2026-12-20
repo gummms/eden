@@ -1,15 +1,5 @@
 # C5 Method tree
 
-Stub 0.1.0. Owner: Mikael.
-
-A project built with Mikael carries a `.pace/` tree. Folder = status, frontmatter = state; status is derived by
-code (`icm_status`), never typed into a table.
-
-| Part | Holds |
-| --- | --- |
-| `.pace/` steps | `01-grilling` to `07-handoff`, one owner gate per step |
-| `gates.json` | Deterministic gate definitions checked by `icm_gate` |
-| Role cards | One per role: a portable `method.md` plus harness bindings |
-| Receipts | One per gate run, with the owner's decision beside it |
-
-The exact layout is fixed in phase 2 from Machina Gygax's grammar.
+C5 is owned by Mikael, which lives in its own repository (D017): [spec/c5-method-tree.md](https://github.com/gummms/mikael/blob/db85da10c1dfff2a2e191e7fdb03f6de886be8f5a775bfbf5a6e8c9600020f8c/spec/c5-method-tree.md)
+at the tag pinned in [angels.toml](../angels.toml) (`v0.1.0`). Eden does not keep a copy; bump the pin to take a new
+version.

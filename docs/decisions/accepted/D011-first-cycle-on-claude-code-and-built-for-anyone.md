@@ -24,3 +24,5 @@ Claude Code runs the first cycle. The omp adapter is still built in phase 2 and 
 
 ## Supersedes / superseded by
 None.
+
+Copied to Mikael on 2026-12-20; Mikael's copy is the live one (D017).

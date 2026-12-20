@@ -184,6 +184,8 @@ The seven steps we will run for each sprint: `01-grilling` → `02-domain` → `
 
 **Fusing theOffice.** Learning Machina Gygax and fusing theOffice happen together, inside Eden's `mikael/` module. The mapping (theOffice's agents onto the seven steps), the conflict rules and the done-when test are in `EDEN_GUIDE.md` §6.3.
 
+**Update 2026-12-20:** Mikael moved to its own repository, github.com/gummms/mikael (D017); Eden pins it in `angels.toml`.
+
 Each theOffice agent is split into a portable method file and thin bindings for Claude Code and omp; Claude Code specifics (model names, the Skill tool, `skills:` frontmatter) move into the binding, and test anecdotes move into the lessons. The design role sits in `03-spec` (the experience and a design annex) and `06-review` (the pre-ship pass).
 
 The first task is a spike: can omp load the intent and impeccable skills, and may Eden copy them? impeccable (Apache-2.0) lists Pi as a supported provider and omp is a Pi fork, so it may load; intent's license is unverified. If neither loads, the design role keeps its toolkit on Claude Code only, or runs on omp without the skills.
