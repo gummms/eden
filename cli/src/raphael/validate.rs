@@ -125,7 +125,7 @@ fn check_keys(front: &Mapping, schema: &Schema) -> Vec<String> {
         let ok =
             v.as_f64().is_some_and(|n| n >= 0.0) || v.as_str().is_some_and(|s| ORDER.is_match(s));
         if !ok {
-            out.push("`order` must be a number like 2 or \"1.10\"".into());
+            out.push("`order` must be a string like \"01\" or \"01.10\", or a number".into());
         }
     }
     if let Some(v) = front.get("sources") {

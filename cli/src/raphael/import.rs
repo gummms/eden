@@ -299,6 +299,15 @@ fn import(from: &Path, to: &Path, map: &Map) -> Result<Report, String> {
         }
     }
 
+    // Zero-padded text, so Dataview's text sort equals numeric order ("01.02" < "01.10").
+    let width = plans
+        .iter()
+        .filter_map(|p| p.order.as_deref())
+        .flat_map(|o| o.split('.'))
+        .map(str::len)
+        .max()
+        .unwrap_or(0)
+        .max(2);
     let parents = ups(&plans, map);
     let topics: BTreeSet<String> = parents.iter().flatten().map(|u| u.to_lowercase()).collect();
 
@@ -378,11 +387,11 @@ fn import(from: &Path, to: &Path, map: &Map) -> Result<Report, String> {
             front.insert(s("up"), s(&format!("[[{up}]]")));
         }
         if let Some(order) = &p.order {
-            let v = order
-                .parse::<u64>()
-                .map(|n| Value::Number(n.into()))
-                .unwrap_or_else(|_| s(order));
-            front.insert(s("order"), v);
+            let padded: Vec<String> = order
+                .split('.')
+                .map(|n| format!("{:0>width$}", n.trim_start_matches('0')))
+                .collect();
+            front.insert(s("order"), s(&padded.join(".")));
         }
         if !c.sources.is_empty() {
             front.insert(s("sources"), list(c.sources.clone()));

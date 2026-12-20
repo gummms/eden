@@ -133,7 +133,7 @@ fn import_converts_the_sample_vault() {
         "captured: 2026-06-01T17:30-03:00",
         "- access-control",
         "up: '[[Security]]'",
-        "order: 1\n",
+        "order: '01'\n",
         "- https://example.org/handbook.pdf",
         "- basics",
         "[[Malware]]",
@@ -153,9 +153,22 @@ fn import_converts_the_sample_vault() {
 
     let malware = read("10-notes/security/Malware.md");
     assert!(
-        malware.contains("order: '1.1'") && malware.contains("[[Security Basics#Definição]]"),
+        malware.contains("order: '01.01'") && malware.contains("[[Security Basics#Definição]]"),
         "{malware}"
     );
+    // Finding 5: `order` is zero-padded text, so 1.2 sorts before 1.10 as Dataview compares it.
+    let (phishing, ransomware) = (
+        read("10-notes/security/Phishing.md"),
+        read("10-notes/security/Ransomware.md"),
+    );
+    assert!(phishing.contains("order: '01.02'"), "{phishing}");
+    assert!(ransomware.contains("order: '01.10'"), "{ransomware}");
+    let order = |t: &str| {
+        t.lines()
+            .find_map(|l| l.strip_prefix("order: "))
+            .map(str::to_owned)
+    };
+    assert!(order(&phishing) < order(&ransomware));
     let statute = read("10-notes/law/Statute.md");
     assert!(
         statute.contains("up: '[[Law]]'") && statute.contains("- 12\n- 80"),
