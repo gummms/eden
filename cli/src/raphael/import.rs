@@ -41,6 +41,9 @@ struct Map {
     /// Note renames applied after leading numbers are removed: old name = new name.
     #[serde(default)]
     renames: BTreeMap<String, String>,
+    /// Container folder names (e.g. "Categories") skipped when `{parent}` looks for a note's topic.
+    #[serde(default)]
+    transparent: Vec<String>,
     #[serde(default, rename = "folder")]
     folders: Vec<FolderMap>,
 }
@@ -60,7 +63,7 @@ struct FolderMap {
     from: String,
     /// Target folder, relative to the staging vault. Subfolders of `from` are flattened into it.
     to: String,
-    /// Parent topic for every note here; "{parent}" uses the note's own source folder name.
+    /// Parent topic for every note here; "{parent}" derives it from the source folders (see `ups`).
     up: Option<String>,
     #[serde(default)]
     tags: Vec<String>,
@@ -287,11 +290,14 @@ fn import(from: &Path, to: &Path, map: &Map) -> Result<Report, String> {
         }
     }
 
+    let parents = ups(&plans, map);
+    let topics: BTreeSet<String> = parents.iter().flatten().map(|u| u.to_lowercase()).collect();
+
     // 2. Convert and write notes.
     let schema = Schema::load();
     let mut maps: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut written: Vec<(String, PathBuf)> = Vec::new();
-    for p in &plans {
+    for (p, up) in plans.iter().zip(&parents) {
         let f = &map.folders[p.folder];
         if !schema.types.contains(&f.r#type) {
             return Err(format!(
@@ -319,19 +325,13 @@ fn import(from: &Path, to: &Path, map: &Map) -> Result<Report, String> {
                 .anomalies
                 .push(format!("`{}`: removed duplicated section \"{d}\"", p.rel));
         }
-        let body = rewrite_links(&c.body, &renamed);
+        let mut body = rewrite_links(&c.body, &renamed);
+        // A note that is itself a topic lists its children, so no separate map competes with it.
+        if topics.contains(&p.target.to_lowercase()) && !body.contains(CHILDREN) {
+            body = format!("{}\n\n## Subtopics\n\n{CHILDREN}", body.trim_end());
+        }
 
-        let up = f.up.as_ref().map(|u| {
-            if u == "{parent}" {
-                let parent = p.rel.rsplit('/').nth(1).unwrap_or("");
-                LEADING_NUMBER
-                    .captures(parent)
-                    .map_or(parent.to_string(), |c| c[2].trim().to_string())
-            } else {
-                u.clone()
-            }
-        });
-        if let Some(up) = &up {
+        if let Some(up) = up {
             maps.entry(up.clone())
                 .or_default()
                 .extend(c.sources.iter().cloned());
@@ -365,7 +365,7 @@ fn import(from: &Path, to: &Path, map: &Map) -> Result<Report, String> {
             s("links"),
             old.get("links").cloned().unwrap_or(Value::Sequence(vec![])),
         );
-        if let Some(up) = &up {
+        if let Some(up) = up {
             front.insert(s("up"), s(&format!("[[{up}]]")));
         }
         if let Some(order) = &p.order {
@@ -687,6 +687,47 @@ fn dedup(items: &mut Vec<String>) {
     items.retain(|x| !x.is_empty() && seen.insert(x.clone()));
 }
 
+const CHILDREN: &str = "```dataview\nLIST\nWHERE up = this.file.link\nSORT order ASC\n```\n";
+
+/// Each note's parent topic. A fixed `up` applies to every note in the folder mapping except a note of that
+/// name. `{parent}` takes the nearest source folder, from the note's own up to the mapping's `from` folder,
+/// skipping `transparent` names and the folder named like the note itself: a folder note (`Law/Law.md`)
+/// is that folder's topic, so its own `up` is the next topic above.
+fn ups(plans: &[Plan], map: &Map) -> Vec<Option<String>> {
+    let strip = |name: &str| {
+        LEADING_NUMBER
+            .captures(name)
+            .map_or(name.to_string(), |c| c[2].trim().to_string())
+    };
+    plans
+        .iter()
+        .map(|p| {
+            let f = &map.folders[p.folder];
+            let own = p.target.to_lowercase();
+            let up = f.up.as_ref()?;
+            if up != "{parent}" {
+                return (up.to_lowercase() != own).then(|| up.clone());
+            }
+            let dirs: Vec<&str> = p.rel.split('/').collect();
+            let dirs = &dirs[..dirs.len() - 1];
+            let scope = f
+                .from
+                .trim_matches('/')
+                .split('/')
+                .filter(|c| !c.is_empty())
+                .count();
+            dirs[scope.saturating_sub(1)..]
+                .iter()
+                .rev()
+                .map(|d| strip(d))
+                .find(|d| {
+                    let d = d.to_lowercase();
+                    d != own && !map.transparent.iter().any(|t| t.to_lowercase() == d)
+                })
+        })
+        .collect()
+}
+
 fn topic_map(up: &str, sources: &BTreeSet<String>, captured: &str) -> String {
     let mut front = Mapping::new();
     let s = |x: &str| Value::String(x.to_string());
@@ -708,7 +749,7 @@ fn topic_map(up: &str, sources: &BTreeSet<String>, captured: &str) -> String {
         body.push_str(&sources.iter().cloned().collect::<Vec<_>>().join(", "));
         body.push_str("\n\n");
     }
-    body.push_str("```dataview\nLIST\nWHERE up = this.file.link\nSORT order ASC\n```\n");
+    body.push_str(CHILDREN);
     note::join(&front, &body)
 }
 

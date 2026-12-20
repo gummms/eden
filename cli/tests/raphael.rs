@@ -168,7 +168,35 @@ fn import_converts_the_sample_vault() {
     );
     read("10-notes/security/Social Engineering.md");
     read("10-notes/_maps/Security.md");
-    read("10-notes/_maps/Law.md");
+
+    // Finding 3: folder notes are topics; `Categories/` is transparent; no map competes with a topic note.
+    let law = read("10-notes/law/Law.md");
+    assert!(
+        !law.contains("\nup:")
+            && law.contains("## Subtopics")
+            && law.contains("WHERE up = this.file.link"),
+        "{law}"
+    );
+    for (note, up) in [
+        ("Civil", "Law"),
+        ("Criminal", "Law"),
+        ("Contracts", "Civil"),
+        ("Theft", "Criminal"),
+    ] {
+        let text = read(&format!("10-notes/law/{note}.md"));
+        assert!(text.contains(&format!("up: '[[{up}]]'")), "{note}:\n{text}");
+        assert_eq!(
+            text.contains("## Subtopics"),
+            up == "Law",
+            "{note} lists children only if it is a topic:\n{text}"
+        );
+    }
+    for map in ["Law", "Civil", "Criminal", "Categories"] {
+        assert!(
+            !stage.join(format!("10-notes/_maps/{map}.md")).exists(),
+            "map {map} generated"
+        );
+    }
     read("_attachments/diagram.png");
 
     for rel in [
