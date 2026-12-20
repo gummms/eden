@@ -158,7 +158,8 @@ fn check_inputs(from: &Path, to: &Path, map: &Map) -> Result<(), String> {
         ));
     }
     let src = fs::canonicalize(from).map_err(|e| e.to_string())?;
-    let mut probe = to.to_path_buf();
+    // Absolute first: a bare relative name like `stage` has the empty path as parent, which never exists.
+    let mut probe = std::path::absolute(to).map_err(|e| e.to_string())?;
     while !probe.exists() {
         probe = probe.parent().map(Path::to_path_buf).unwrap_or_default();
     }

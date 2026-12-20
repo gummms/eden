@@ -207,3 +207,32 @@ fn import_converts_the_sample_vault() {
     ]);
     assert_eq!(again.status.code(), Some(2), "{}", text(&again));
 }
+
+/// Regression (Raphael test 2026-12-18, finding 1): `--to stage`, a bare relative name, hung at 100% CPU.
+#[test]
+fn import_accepts_a_bare_relative_staging_name() {
+    let cwd = scratch("relative");
+    fs::create_dir_all(&cwd).unwrap();
+    let mut child = Command::new(env!("CARGO_BIN_EXE_eden"))
+        .args(["raphael", "import", "--from"])
+        .arg(repo().join("raphael/tests/sample-source"))
+        .args(["--to", "stage", "--map"])
+        .arg(repo().join("raphael/tests/sample-map.toml"))
+        .current_dir(&cwd)
+        .stdout(std::process::Stdio::null())
+        .spawn()
+        .unwrap();
+    let start = std::time::Instant::now();
+    let status = loop {
+        if let Some(status) = child.try_wait().unwrap() {
+            break status;
+        }
+        if start.elapsed() > std::time::Duration::from_secs(5) {
+            child.kill().unwrap();
+            panic!("import --to stage still running after 5 s");
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    };
+    assert!(status.success());
+    assert!(cwd.join("stage/_system/import-report.md").exists());
+}
