@@ -572,7 +572,8 @@ fn convert(body: &str, map: &Map, article: Option<&Regex>) -> Converted {
                     Some(a) => c
                         .articles
                         .push(a.get(1).map_or(item, |m| m.as_str()).to_string()),
-                    None => c.tags.push(slug(item)),
+                    // A `/` in bracket text is not nesting (`nº 9.826/74`); frontmatter tags keep theirs.
+                    None => c.tags.push(slug(&item.replace('/', "-"))),
                 }
             }
             i += 1;
@@ -747,10 +748,10 @@ fn slug(text: &str) -> String {
     let mut out = String::new();
     for ch in text.trim_start_matches('#').to_lowercase().chars() {
         let base = match ch {
-            'á' | 'à' | 'â' | 'ã' | 'ä' | 'å' => 'a',
+            'á' | 'à' | 'â' | 'ã' | 'ä' | 'å' | 'ª' => 'a',
             'é' | 'è' | 'ê' | 'ë' => 'e',
             'í' | 'ì' | 'î' | 'ï' => 'i',
-            'ó' | 'ò' | 'ô' | 'õ' | 'ö' => 'o',
+            'ó' | 'ò' | 'ô' | 'õ' | 'ö' | 'º' => 'o',
             'ú' | 'ù' | 'û' | 'ü' => 'u',
             'ç' => 'c',
             'ñ' => 'n',
@@ -934,6 +935,8 @@ mod tests {
     fn slugs() {
         assert_eq!(slug("Segurança da Informação"), "seguranca-da-informacao");
         assert_eq!(slug("legislação"), "legislacao");
+        assert_eq!(slug("Lei nº 12, 1ª parte"), "lei-no-12-1a-parte");
+        assert_eq!(slug("projeto/eden"), "projeto/eden"); // a frontmatter nested tag stays nested
     }
 
     #[test]

@@ -174,6 +174,8 @@ fn import_converts_the_sample_vault() {
         statute.contains("up: '[[Law]]'") && statute.contains("- 12\n- 80"),
         "{statute}"
     );
+    // Finding 6: a bracket tag's `/` and `º` do not make a nested or accented tag.
+    assert!(statute.contains("- law-no-9-826-74\n"), "{statute}");
     // Finding 4: the emptied tags heading and the rules that framed removed blocks are gone.
     assert!(
         !statute.contains("Tags") && statute.lines().filter(|l| *l == "---").count() == 2,
