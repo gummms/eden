@@ -23,7 +23,7 @@ they form one system.
 | # | Module | Name | What it is | Works alone as |
 | --- | --- | --- | --- | --- |
 | 1 | Second brain | **Raphael** | An Obsidian vault template: folder grammar, frontmatter schema, templates, review views, sync setup, a validator | A ready vault for anyone who uses Obsidian |
-| 2 | Telegram agent | **Gabriel** | A durable Telegram bot that captures text, links and voice into an inbox, answers questions from notes, and sends a daily digest | A capture bot that writes Markdown files into any folder |
+| 2 | Telegram agent | **Gabriel** | A durable Telegram bot that captures text, links and voice into an inbox, answers questions from notes, and tells the owner what ingest added (D018) | A capture bot that writes Markdown files into any folder |
 | 3 | Harness | **Mikael** | The development method: Machina Gygax's grammar and gates fused with theOffice's agent squad and design toolkit | A method plus tools to build any software project with agents |
 | 4 | Home server | **Uriel** | Scripts and docs that turn an old laptop into an always-on server (Debian, Coolify, Forgejo, VPN, backups), plus the workstation's local model server | A self-hosting kit for any small machine |
 
@@ -188,13 +188,14 @@ lives in SQLite. One static binary in a small image, built on the workstation an
   `examples/relay/`. Add what Relay leaves out: a restart limit (5, then one alert) and idempotent effects.
 - Capture: raw note written immediately by code; the model only proposes title, tags and summary as JSON.
   The code writes the file (do not ask the model what code can do).
-- `/ask` (cites note paths), `/today`, `/review` (inline Approve / Reject / Move; the tap is the owner's gate and
-  is recorded as a receipt), `/status`.
+- `/ask` (cites note paths), `/today`, `/status`. No approve or reject buttons (D018).
 - Voice: whisper.cpp on the server.
 - Model access only through C3. When the endpoint is down (desktop off), queue the work; after a configurable
   delay (default 6 h), optionally fall back to a cloud endpoint (decision D6).
-- Morning digest built by code from frontmatter; needs no model.
-- Sprint `s04-review` (digest, Approve / Reject / Move buttons, the bot's replies) is journey and copy work with
+- Notifications (D018): after each ingest run, one message per new note (or one grouped message): title, a
+  one-line brief and an `obsidian://open` link. Built by code from `_system/ingest-<run>.json` (C2); needs no
+  model.
+- Sprint `s04-notify` (the notification messages and the bot's replies) is journey and copy work with
   no visual surface. Run Mikael's design role on it in experience-only mode: it is the first real test of the
   role's intent half, which no theOffice run has exercised.
 - Standalone mode: output folder can be any directory; without Raphael's schema it writes plain Markdown.
@@ -266,6 +267,7 @@ Eden builds itself with Mikael as soon as Mikael exists.
 | --- | --- | --- |
 | 0 | Skeleton: layout, `LICENSE`, `CREDITS.md`, `AGENTS.md`, `CLAUDE.md`, contract stubs, `docs/fusion-log.md`, exported plan. Clone Machina Gygax read-only to `C:\src\me\machina_gygax` and record its commit in the fusion log | The tree matches §5, `CREDITS.md` lists every source in §2, the Gygax commit is logged |
 | 1 | Raphael | §6.1 done-when |
+| 1b | Raphael ingest (D018): archive with redaction, `eden raphael archive`, `eden raphael ingest`, the inline linker. Needs neither Gabriel nor the laptop | The chain on a synthetic chat yields a chat note, term notes with aliases, inline links, one commit and one ingest list |
 | 2 | Mikael: (a) the omp/toolkit spike; (b) Machina Gygax base, adapted with attribution; (c) theOffice fused, with every role split into `method.md` plus bindings and test anecdotes moved to lessons | Done (receipts 2a–2c); then moved to its own repository (D017, §6.3) |
 | 3 | Gabriel, built with Mikael under `gabriel/.pace/`, sprints `s01`–`s04` | §6.2 done-when |
 | 4 | Uriel server and workstation profiles | §6.4 done-when |

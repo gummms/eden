@@ -6,19 +6,21 @@ Dec 10, 2026 · @Gustavo
 
 ## Summary
 
-We build it in about six weeks. The Obsidian vault is the single source of truth. The Telegram agent is a capture-and-ask interface onto it. Machina Gygax is how we build and run the agent. It works without a framework because most of the method is files.
+**Update 2026-12-20 (D018):** Raphael holds my notes **and** every AI conversation, as a linked tree. Agents write in place and Git is the undo; Gabriel tells me what is new. The key design rule and the observable result below are rewritten to match.
 
-**Observable result (the epic's test):** from my phone, I can send a thought, link or voice note to Telegram and see it filed in my vault's inbox within a minute. I can ask a question and get an answer that cites vault notes. Each morning I get a digest of what is waiting for my review.
+We build it in about six weeks. The Obsidian vault is the single source of truth: my notes and every conversation I have with an AI (claude.ai, Claude Code, omp, Gabriel), as notes whose words link to each other. The Telegram agent is a capture-and-ask interface onto it, and tells me what is new. Machina Gygax is how we build and run the agent. It works without a framework because most of the method is files.
+
+**Observable result (the epic's test):** from my phone, I can send a thought, link or voice note to Telegram and see it filed in my vault's inbox within a minute. I can ask a question and get an answer that cites vault notes. A chat from any of the four sources appears as a chat note with linked term notes, and Gabriel sends me its title, brief and a link that opens it.
 
 The three pieces map onto each other cleanly:
 
 | Piece | Role in the system | Machina Gygax idea it borrows |
 | --- | --- | --- |
 | Obsidian vault | The tree. Folder = status, frontmatter = state, one fact per note | A1 *the structure is the orchestration*, A2 *one fact, one home* |
-| Telegram agent | A durable teammate with an inbox, checkpoints and approval boundaries. It never promotes a note on its own | `methodology/04-durable-teams.md`, the Relay example, A3 *nothing advances without a human reading it* |
+| Telegram agent | A durable teammate with an inbox and checkpoints. It captures, answers from the vault and tells me what is new; it never deletes a note | `methodology/04-durable-teams.md`, the Relay example |
 | Harness method | omp as the agent runtime. The seven-step cycle, role files with closed tool lists, gates and receipts are used to build the agent | `docs/08-recipe.md`, `omp/`, `onboarding/`, `learning/` |
 
-The key design rule: **the agent writes only to `00-inbox/`. Moving a note anywhere else is a human gate.** It is the repo's A3 axiom applied to personal knowledge. It also keeps the vault from filling up with AI-generated noise.
+The key design rule (D018): **agents write in place, and Git is the undo.** Raw captures land in `00-inbox/` until ingest distills them. Ingest writes notes straight into their folders and commits each run as one Git commit, so any run can be reverted. `human_check` means I have read the note; it never blocks where a note goes. Agents never delete a note, never edit `50-decisions/accepted/` and never read `private/`.
 
 ## Eden: one repository, four modules
 
@@ -41,9 +43,20 @@ Modules never import each other's code. They meet through five contracts: the va
 
 ## Architecture
 
-*Diagram: Telegram feeds the vault inbox; only you promote notes out of it (system architecture · capture path and the human gate)*
+**Update 2026-12-20 (D018):** the human-gate arrow is gone. The flow is sources → archive → ingest → vault → Gabriel notifies.
 
-Messages flow left to right into the agent, and the agent writes only to `00-inbox/`. The one accented arrow is the human gate: a note leaves the inbox only when you approve it. The Machina Gygax method sits above as the way the bot and its omp roles are built and governed, not as a runtime component.
+*Diagram: chats and captures flow into the vault through the archive and ingest; Gabriel notifies (system architecture · D018)*
+
+```text
+claude.ai export ─┐
+Claude Code      ─┤
+omp sessions     ─┼─► redact ─► archive (brain-archive, private) ─┐
+Gabriel chats    ─┘                                                 ├─► ingest ─► vault, one commit per run
+Telegram capture ─────────────────────────► 00-inbox/ ─────────────┘     │
+                                                                          └─► _system/ingest-<run>.json ─► Gabriel notifies
+```
+
+Chats from the four sources are redacted and kept verbatim in a private archive repository, outside the vault. Telegram captures land in `00-inbox/`. Ingest, on the desktop where the local model runs, distills new archive entries and captures into chat notes, term notes and updates, writes them in place and commits each run. Gabriel reads the run's ingest list and sends me each new note. There is no approval gate: Git is the undo, and `human_check` records what I have read. The Machina Gygax method sits above as the way the bot and its omp roles are built and governed, not as a runtime component.
 
 ## Decisions to make before starting
 
@@ -116,22 +129,25 @@ By the end of phase 0, the tools are installed, the repos exist and the harness 
 
 ## Phase 1 · Raphael: the Obsidian vault (week 1)
 
+**Update 2026-12-20 (D018):** `60-journal/chats/` and the `chat` and `term` templates are added; the frontmatter drops `links:` and gains `aliases:`; `Inbox review` becomes an `Unread` view; agents follow C2 0.2.0; a sync subsection is added.
+
 The vault applies the repo's four-store knowledge-base design (`methodology/04-durable-teams.md` §4.6) to personal notes. Each top-level folder has one owner and one way in. A note's folder is its status.
 
 ```
 brain/
   AGENTS.md              # contract for any agent working in the vault
-  00-inbox/              # the ONLY folder the agent writes to
-  10-notes/              # permanent notes, one idea each, promoted by me
+  00-inbox/              # raw captures, waiting for ingest
+  10-notes/              # permanent notes and term notes, one idea each
   20-projects/           # active projects with an end date
   30-areas/              # ongoing responsibilities (health, money, work)
   40-resources/          # reference material and research cards
   50-decisions/
     _proposed/  accepted/  _rejected/   # folder = status
-  60-journal/daily/      # daily notes; the morning digest links here
+  60-journal/daily/      # daily notes
+  60-journal/chats/      # one short note per AI chat (ingest)
   70-lessons/            # how I work: what failed, what changed
   90-archive/
-  _templates/            # capture, note, decision, project, daily
+  _templates/            # capture, note, decision, project, daily, lesson, study-note, topic-map, chat, term
   _system/               # receipts.jsonl, agent logs (agent may append)
   private/               # never read by the agent (optional, see open questions)
 ```
@@ -140,24 +156,40 @@ brain/
 
 ```yaml
 ---
-type: capture            # capture | note | decision | project | lesson
-source: telegram         # telegram | web | manual
+type: capture            # capture | note | decision | project | lesson | chat | term
+source: telegram         # telegram | web | manual | import | claude | claude-code | omp
 captured: 2026-12-10T18:40-03:00
-human_check: pending     # pending | approved | rejected
+human_check: pending     # pending until I read it; then approved or rejected
+aliases: []              # optional: other names that link to this note
 tags: []
-links: []
 ---
 ```
 
 Steps:
 
 1. Create the folders and templates. Use the repo's `templates/decision.md` for `50-decisions/` notes.
-2. Write `brain/AGENTS.md`, under about 60 lines, following `templates/AGENTS.md`. It states what the vault is, where each kind of fact lives, what agents may do (read everything except `private/`; write only to `00-inbox/` and append to `_system/`), and what they may not do (move, rename, delete, or set `human_check`).
+2. Write `brain/AGENTS.md`, under about 60 lines, following `templates/AGENTS.md`. It states what the vault is, where each kind of fact lives, and the C2 rules (D018): agents read everything except `private/`; raw captures go to `00-inbox/`; ingest writes in place with one commit per run; agents never delete a note, edit `50-decisions/accepted/` or change `human_check`.
 3. Install a small plugin set: Templater (templates), Dataview (views computed from frontmatter, so status is derived and never typed into a table; this matches axiom A4), and Obsidian Git (if D2 = Git).
-4. Create one Dataview note called `Inbox review` that lists every note with `human_check: pending`. This is the review queue. It is a projection, not a second source of truth.
+4. Create one Dataview note called `Unread` that lists every note with `human_check: pending`: what I have not read yet. It is a projection, not a second source of truth.
 5. Migrate a small sample of existing notes (20–30) to test the structure before moving everything.
 
-**Done when:** a note created on the phone shows up on the laptop and in the Git repo, and `Inbox review` lists it.
+**Done when:** a note created on the phone shows up on the laptop and in the Git repo, and `Unread` lists it.
+
+**Sync.** Using the vault on more than one device needs a sync method: Obsidian Sync (paid) or a private Git repository (Eden's default, free; Syncthing is the no-server alternative). The vault repository is always private and separate from Eden. On phones, the Obsidian Git plugin runs through isomorphic-git, which its own docs call highly unstable, with no SSH and a limited repository size; keeping the chat archive out of the vault repository is what keeps the vault small enough for a phone. Raphael's README lists these options with their limits (D018 §7).
+
+## Phase 1b · Raphael ingest: every chat becomes linked notes
+
+**Update 2026-12-20 (D018):** new phase, between Raphael and Gabriel. It needs neither Gabriel nor the laptop. All of it is Rust inside the `eden` CLI (D009).
+
+| Part | What it does |
+| --- | --- |
+| Archive | One redacted, compressed file per chat (`.jsonl.zst`) in a private archive repository next to the vault repository (default `brain-archive`). It never enters the vault repository, so phones and Obsidian never download or index it |
+| Redaction | Raphael's own code removes API keys, tokens, passwords and e-mail addresses before anything is written to the archive or the vault. Synthetic tests only |
+| `eden raphael archive` | Readers for the claude.ai data export, Claude Code session files, omp sessions and Gabriel's log. Idempotent: a chat archived twice stays one file |
+| `eden raphael ingest` | Distils new archive entries and inbox captures through the C3 alias `curator` (the desktop's local model): one chat note per chat in `60-journal/chats/`, term notes with `aliases` in `10-notes/<topic>/`, updates to existing notes, and decisions and lessons where a chat holds one. Writes in place, one Git commit per run, and `_system/ingest-<run>.json`. Queues when the endpoint is down (D6) |
+| Inline linker | Shared by the importer and ingest: links the first mention of each note title or alias in each note, never inside code, frontmatter, existing links or headings; the longest match wins. A link to a term with no note yet is allowed |
+
+**Done when:** the whole chain on a synthetic chat yields a chat note, term notes with aliases, inline links, one commit and one ingest list, and no owner chat or note is in the public repository.
 
 ## Phase 2 · Mikael: learning and fusing the method (week 1–2, alongside phase 1)
 
@@ -192,6 +224,8 @@ The first task is a spike: can omp load the intent and impeccable skills, and ma
 
 ## Phase 3 · Gabriel: building the Telegram agent (weeks 2–5)
 
+**Update 2026-12-20 (D018):** sprint `s04-review` becomes `s04-notify`, which reads the ingest list; Gabriel has no approve or reject buttons. The `10-capture` role writes raw captures to `00-inbox/` only.
+
 The agent is one epic, `e01-gabriel`, delivered in four sprints. Each sprint is one full seven-step cycle and ends with a `07-handoff` that someone can resume without this conversation.
 
 | Sprint | Observable result | Proof in `03-spec` (command or user action) | Week |
@@ -199,7 +233,7 @@ The agent is one epic, `e01-gabriel`, delivered in four sprints. Each sprint is 
 | `s01-capture` | A text or link sent to the bot becomes a note in `00-inbox/` with valid frontmatter, committed to Git | Send 3 messages; `git log` shows 3 commits; `icm_gate.py` passes; messages from a non-allowlisted chat are ignored | 2 |
 | `s02-ask` | `/ask <question>` returns an answer that names the vault notes it used | 5 test questions with known answers; every reply cites at least one existing note path | 3 |
 | `s03-durable` | The bot survives a restart mid-message without losing or duplicating a capture. Voice notes are transcribed. | Kill the process between steps; on restart, the effect log shows each capture applied once (the Relay test) | 4 |
-| `s04-review` | A morning digest lists pending inbox notes with Approve / Reject / Move buttons. My tap records the decision. Mikael's design role shapes the journey and copy: the first real test of its experience half. | Tap Approve on one note; it moves to `10-notes/`, `human_check: approved`, and a decision line lands in `_system/receipts.jsonl` | 5 |
+| `s04-notify` | After each ingest run, Gabriel sends one Telegram message per new note (or one grouped message for a run with many): title, a one-line brief and an `obsidian://open?vault=<vault>&file=<path>` link that opens the note on the phone. Mikael's design role shapes the journey and copy: the first real test of its experience half. | Run ingest on a synthetic chat; one message arrives per new note in that run's `_system/ingest-<run>.json`, and its link opens the note | 5 |
 
 **How a capture flows** (sprints 1 and 3):
 
@@ -214,13 +248,13 @@ The agent is one epic, `e01-gabriel`, delivered in four sprints. Each sprint is 
 | Role | Tools | May write | Purpose |
 | --- | --- | --- | --- |
 | `00-lead` | read, grep, task | proposals only | Plans the sprint and integrates results. Writes no product code. |
-| `10-capture` | read, write | `00-inbox/` only | Turns a message into a well-formed note with frontmatter and suggested links |
+| `10-capture` | read, write | `00-inbox/` only | Turns a message into a raw capture with full frontmatter; ingest distills it later |
 | `20-librarian` | read, grep, glob | nothing | Answers `/ask` from the vault and cites note paths |
-| `30-curator` | read, grep | proposals only | Suggests a destination folder and tags for each inbox note. The owner decides. |
+| `30-curator` | read, grep | nothing (Raphael ingest writes) | The C3 alias ingest calls to distil chats and captures into notes, terms and aliases |
 | `42-implementation` | read, write, edit, bash | the `gabriel/` code it is assigned | Builds the bot during sprints |
 | `60-verifier` | read, bash | nothing | Runs the declared commands and reports exit codes and output |
 
-**Bot commands:** plain message = capture · `/ask` · `/today` (today's daily note) · `/review` (pending queue with buttons) · `/status` (output of `icm_status.py` and the last receipts).
+**Bot commands:** plain message = capture · `/ask` · `/today` (today's daily note) · `/status` (output of `icm_status.py` and the last receipts).
 
 We use the repo's skills while building: `skills/dispatch-brief` when briefing the implementation role, `skills/evidence-review` at `06-review`, and `skills/icm-conduct` to ask "where are we, what is next?".
 
@@ -231,7 +265,7 @@ The bot runs as one Docker container next to a clone of the vault, restarted aut
 1. **Package:** one `Dockerfile` for the bot plus omp. Mount the vault clone as a volume. Pass secrets (Telegram token, provider key, Git deploy key) as environment variables only.
 2. **Run:** `docker compose` with `restart: unless-stopped` on the D1 host. If the host is a Coolify server and we later want webhooks, use `development/deploy/caddy-gateway/` for HTTPS on a single open port.
 3. **Restart limit:** add the crash-loop policy Relay leaves out. After 5 failed restarts in a row, stop and send one Telegram alert instead of spinning.
-4. **Schedule:** the morning digest is triggered by cron on the host (omp is not a scheduler). Suggested time: 07:30 America/Sao\_Paulo. The digest is built by code from note frontmatter and needs no model, so it runs even though the desktop is usually off at that hour.
+4. **Schedule:** Gabriel watches the vault for new `_system/ingest-<run>.json` files and notifies when one appears (D018). Ingest runs on the desktop, where the model is; while the desktop is off, captures wait in `00-inbox/` and nothing new is sent.
 5. **Health:** a daily `omp_doctor.py` run (recipe 6.4 in `omp/06-recipes.md`). The result is posted to `/status`.
 6. **Backups:** the Git remote is the backup of the vault. The bot's state file is rebuildable from Telegram plus the effect log, so a weekly copy is enough.
 7. **Session forensics:** when something odd happens, use `tools/omp_session.py` and `skills/omp-session-forensics` to replay what the agent did. The session is evidence, not authority.
@@ -348,7 +382,9 @@ After launch, the system improves through two loops: a weekly review of the vaul
 
 **Weekly vault review (30 min, Sunday):**
 
-- Clear `Inbox review` to zero: approve, reject or move each note.
+**Update 2026-12-20 (D018):** the review reads `Unread`; nothing waits for approval.
+
+- Read what is in `Unread`; revert an ingest commit if a run went wrong.
 - Promote anything that recurred into a permanent note in `10-notes/`.
 - Write one `70-lessons/` note if something about the system went wrong or felt slow.
 
@@ -358,13 +394,15 @@ After launch, the system improves through two loops: a weekly review of the vaul
 
 | Epic | What it adds | Precondition |
 | --- | --- | --- |
-| `e02-judge` | A small model answers yes/no questions about each capture ("has a title?", "links to an existing note?") before I review. Thresholds live in one `gates.json`. | 4+ weeks of receipts with my approve/reject decisions |
-| `e03-memory` | A memory admission gate: the agent proposes durable facts about me and my projects. Only durable, descriptive, in-scope items are admitted. | The repo warns not to build memory before the admission funnel is measured over the journal |
-| `e04-proactive` | Scheduled research cards in `40-resources/`, link suggestions, stale-note alerts | e02 calibrated, budget headroom |
+| `e02-judge` | Re-scoped by D018: there is no approval dataset now. A small model could check each ingest run ("does every new term have a definition?", "did links land on the right notes?") with thresholds in one `gates.json`. | A labelled set of good and bad ingest runs, built from runs I reverted |
+| `e03-memory` | Re-scoped by D018: chats and term notes are now the vault's raw memory. What remains is an admission gate for durable facts about me and my projects, kept apart from what a single chat said. | The repo warns not to build memory before the admission funnel is measured over the journal |
+| `e04-proactive` | Scheduled research cards in `40-resources/` and stale-note alerts (link suggestions are covered by ingest, D018) | e02 calibrated, budget headroom |
 
-What stays fixed as it grows: the agent never passes a human gate, whatever its uptime. Rejections are recorded as carefully as approvals, because the negative class is what calibrates a future judge.
+What stays fixed as it grows: agents never delete a note, never edit accepted decisions and never read `private/`, whatever their uptime. Every run is one commit I can revert, and the reverted runs are what calibrates a future judge.
 
 ## Security and cost guardrails
+
+**Update 2026-12-20 (D018):** redaction runs before the archive and the vault; the archive repository is private; ingest never deletes and never edits `50-decisions/accepted/`.
 
 An agent with a shell has your permissions, so the boundaries are written down before the first line of code. These come from `omp/07-security-cost.md` and the durable-teams failure table.
 
@@ -372,14 +410,14 @@ An agent with a shell has your permissions, so the boundaries are written down b
 | --- | --- |
 | A stranger messages the bot | Allowlist of one chat ID. Every other update is dropped and logged, never answered. |
 | Prompt injection from a captured web page ("ignore your rules and…") | Captured content is data. The capture role has no shell and can write only to `00-inbox/`. Injection attempts are reported to me, not handled quietly. |
-| The agent rewrites or deletes notes | Role tool lists are the boundary, not approval prompts. A pre-write hook (recipe 6.7) blocks writes outside `00-inbox/` and `_system/`, and any change to `human_check`. |
-| Secrets leak into the vault or a session log | Keys live only in environment variables or the credential store. Session exports are redacted with `omp anonymize` before sharing. |
+| The agent rewrites or deletes notes | Ingest writes in place, but never deletes and never edits `50-decisions/accepted/`; each run is one Git commit, so a bad run is reverted whole. The capture role still writes only to `00-inbox/` |
+| Secrets leak into the vault, the archive or a session log | Keys live only in environment variables or the credential store. Raphael's redaction removes keys, tokens, passwords and e-mail addresses before a chat reaches the archive or the vault. The archive repository is private and never enters the vault repository |
 | Private notes sent to a cloud model | Optional `private/` folder, excluded from every role's read scope and from the working directory |
 | Runaway spend | `--max-cost` on every call (exit status 3 when hit), `--max-time` on every call, and a monthly budget per role |
 | Crash loop or duplicate captures | Idempotency key (`update_id`), effect log, restart limit of 5 |
 | Memory poisoning (a wrong "fact" read forever) | No automatic memory until e03. Lessons need evidence and supersede old ones with a pointer. |
 
-The repo's rule that covers all of these: **durability does not grant authority.** The bot can receive, process and resume. It cannot approve anything.
+The repo's rule that covers all of these: **durability does not grant authority.** The bot can receive, process, resume and notify. It cannot delete a note or change an accepted decision.
 
 ## Timeline, checklist and sources
 

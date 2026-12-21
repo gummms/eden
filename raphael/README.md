@@ -12,8 +12,18 @@ raphael/install ~/brain          # creates a new vault; refuses a folder that is
 eden raphael validate ~/brain    # optional: checks the vault (needs the eden binary)
 ```
 
-Then open the folder in Obsidian and install the community plugins Dataview, Templater and Obsidian Git. For
-sync, make the folder a Git repository with a private remote (default), or use Syncthing if you have no server.
+Then open the folder in Obsidian and install the community plugins Dataview, Templater and Obsidian Git.
+
+## Sync
+
+Using the vault on more than one device needs a sync method. The vault repository is always private and separate
+from Eden (D018).
+
+| Method | Cost | Devices | Limits |
+| --- | --- | --- | --- |
+| Private Git repository with Obsidian Git (default) | Free | Desktop; phones through the plugin's mobile mode | On phones the plugin uses isomorphic-git, which its own docs call highly unstable: no SSH, and a limited repository size. Keep the vault small (chat transcripts stay in a separate archive repository) |
+| Obsidian Sync | Paid | Desktop and phones | None for a vault of this size; not self-hosted |
+| Syncthing | Free | Desktop and Android | No server needed; iOS needs a third-party app |
 
 ## What is in the vault
 
