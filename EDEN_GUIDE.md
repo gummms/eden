@@ -192,6 +192,9 @@ lives in SQLite. One static binary in a small image, built on the workstation an
 - Voice: whisper.cpp on the server.
 - Model access only through C3. When the endpoint is down (desktop off), queue the work; after a configurable
   delay (default 6 h), optionally fall back to a cloud endpoint (decision D6).
+- Busy or offline notice: when the endpoint is down or gives no answer within a configurable timeout (the model
+  can be busy, e.g. building a graph), tell the owner once that the model is unavailable, the message is saved,
+  and the answer will follow when it is back. Then answer the queued messages. Final copy is `s04-notify` work.
 - Notifications (D018): after each ingest run, one message per new note (or one grouped message): title, a
   one-line brief and an `obsidian://open` link. Built by code from `_system/ingest-<run>.json` (C2); needs no
   model.
