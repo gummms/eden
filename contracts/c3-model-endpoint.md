@@ -9,7 +9,7 @@ alias, never a concrete model; the mapping from alias to model lives in harness 
 | --- | --- |
 | `capture` | Title, tags and summary proposals for a capture |
 | `librarian` | Search and `/ask` answers that cite note paths |
-| `curator` | Review and filing suggestions |
+| `curator` | Raphael ingest: distils chats and captures into a title, brief, topic and terms with aliases, as JSON (D018) |
 | `reviewer` | Gate checks and review passes |
 | `implementation` | Coding work in step `05-implementation` |
 

@@ -914,7 +914,7 @@ fn modified_now(offset: &str) -> String {
 
 /// Seconds since 1970 as local time `YYYY-MM-DDTHH:MM<offset>`, for an offset already checked to be `Z` or
 /// `±HH:MM` (civil-from-days, proleptic Gregorian).
-fn iso(secs: u64, offset: &str) -> String {
+pub(super) fn iso(secs: u64, offset: &str) -> String {
     let shift = match offset.as_bytes().first() {
         Some(&sign @ (b'+' | b'-')) => {
             let h: i64 = offset[1..3].parse().unwrap_or(0);

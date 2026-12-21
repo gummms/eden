@@ -1,7 +1,8 @@
 # Raphael
 
 Second brain: an Obsidian vault template with a folder grammar, a frontmatter schema, templates, review views,
-Git sync, a validator and an importer for existing vaults.
+Git sync, a validator, an importer for existing vaults, and commands that archive AI chats and ingest them as
+linked notes.
 
 **Status:** built in phase 1 (see [docs/receipts/phase-1-raphael.md](../docs/receipts/phase-1-raphael.md)).
 
@@ -83,6 +84,27 @@ eden raphael archive --source gabriel     --from <Gabriel's chat log folder> --t
 
 The claude.ai reader follows the export's documented shape (a list of conversations with `chat_messages`) and is
 tested on a synthetic file only; check it on a real export before relying on it.
+
+## Ingesting
+
+Ingest distils archived chats and inbox captures into linked notes through a local model, and commits each run
+(D018, C2 0.2.1). It runs where the model runs; the vault must be a Git repository.
+
+```sh
+eden raphael ingest --vault ~/brain --archive ~/brain-archive --endpoint http://127.0.0.1:8080/v1
+```
+
+| Part | Detail |
+| --- | --- |
+| Chats | Each archived chat with no chat note, or whose archive copy is newer, gets a chat note in `60-journal/chats/`. Its `chat` and `chat_updated` keys record which copy it came from, so nothing else tracks progress |
+| Captures | Each note in `00-inbox/` becomes a note in `10-notes/<topic>/`; the capture moves to `90-archive/inbox/` and the new note links to it |
+| Terms | Up to 8 per chat or capture: a new term note with `aliases`, or a "Mentioned in" line on the note that already has that name or alias. Notes in `50-decisions/accepted/` and `90-archive/` are never edited |
+| Links | Notes the run creates get inline links, as in the importer; existing notes are not relinked |
+| One commit | The run's notes and `_system/ingest-<run>.json` in one Git commit; anything else staged is left alone. Revert the commit to undo the run |
+| Endpoint down | Ingest stops and the rest waits for the next run (D6). An HTTP 5xx counts as down |
+
+The model is asked for the C3 alias `curator` through `/chat/completions` and must answer with JSON. A long chat
+is sent as its first and last 12,000 characters. Not yet: updating decisions and lessons from a chat.
 
 ## Tests
 

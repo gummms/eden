@@ -13,7 +13,7 @@ you have read the note. This list is computed from frontmatter by Dataview; neve
 
 ```dataview
 TABLE type, source, captured
-FROM -"_templates"
+FROM -"_templates" AND -"90-archive"
 WHERE human_check = "pending"
 SORT captured DESC
 ```

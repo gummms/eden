@@ -1,10 +1,11 @@
 # C2 Inbox
 
-0.2.0 (D018). Owner: Raphael.
+0.2.1 (D018; distilled captures move to `90-archive/inbox/`, owner 2026-12-20). Owner: Raphael.
 
 | Rule | Detail |
 | --- | --- |
 | Raw captures land in `00-inbox/` | A Telegram message, a link: written with `human_check: pending` and full C1 frontmatter, and kept there until ingest distills them |
+| Ingest moves each distilled capture to `90-archive/inbox/` | The capture is kept, never deleted; the note distilled from it links to it (owner, 2026-12-20) |
 | Ingest writes in place | Chat notes in `60-journal/chats/`, term notes and updated notes in their own folders. Each run is one Git commit, so any run can be reverted |
 | `human_check` means "read by the owner" | `pending` until the owner has read the note. Agents write `pending`; only the owner changes it. It never blocks where a note is placed |
 | Agents never delete a note or edit `50-decisions/accepted/` | Git keeps every earlier version |

@@ -26,8 +26,9 @@ inside them. Built with Eden's Raphael module; the schema is Eden's C1 contract,
 
 - Read every folder except `private/`.
 - Write raw captures to `00-inbox/`, each with full frontmatter and `human_check: pending`.
-- Ingest: write chat notes, term notes and updates in place, and commit each run as one Git commit. Write the
-  run's list of created or changed notes to `_system/ingest-<run>.json`.
+- Ingest: write chat notes, term notes and updates in place, move each distilled capture to `90-archive/inbox/`,
+  and commit each run as one Git commit. Write the run's list of created or changed notes to
+  `_system/ingest-<run>.json`.
 - Append lines to files in `_system/` (for example `_system/receipts.jsonl`). Never rewrite earlier lines.
 
 ## What agents may not do

@@ -3,6 +3,7 @@
 
 pub mod archive;
 pub mod import;
+pub mod ingest;
 pub mod link;
 pub mod note;
 pub mod redact;

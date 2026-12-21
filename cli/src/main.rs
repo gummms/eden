@@ -53,6 +53,18 @@ enum RaphaelCommand {
         #[arg(long)]
         to: PathBuf,
     },
+    /// Distil archived chats and inbox captures into linked notes through the C3 alias `curator` (D018)
+    Ingest {
+        /// The vault, a Git repository: each run is one commit
+        #[arg(long)]
+        vault: PathBuf,
+        /// The archive repository written by `eden raphael archive`
+        #[arg(long)]
+        archive: PathBuf,
+        /// C3 base URL, for example http://127.0.0.1:8080/v1
+        #[arg(long)]
+        endpoint: String,
+    },
 }
 
 fn main() -> ExitCode {
@@ -64,6 +76,11 @@ fn main() -> ExitCode {
         Command::Raphael(RaphaelCommand::Archive { source, from, to }) => {
             raphael::archive::run(source, &from, &to)
         }
+        Command::Raphael(RaphaelCommand::Ingest {
+            vault,
+            archive,
+            endpoint,
+        }) => raphael::ingest::run(&vault, &archive, &endpoint),
         Command::Angels(AngelsCommand::Sync { name }) => {
             angels::run(std::path::Path::new("."), name.as_deref())
         }
