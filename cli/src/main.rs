@@ -42,6 +42,17 @@ enum RaphaelCommand {
         #[arg(long)]
         map: PathBuf,
     },
+    /// Redact chats from one source and keep each as one compressed file in the archive repository (D018)
+    Archive {
+        #[arg(long, value_enum)]
+        source: raphael::archive::Source,
+        /// A file, or a folder searched for the source's files
+        #[arg(long)]
+        from: PathBuf,
+        /// The archive repository (for example `brain-archive`), outside the vault
+        #[arg(long)]
+        to: PathBuf,
+    },
 }
 
 fn main() -> ExitCode {
@@ -49,6 +60,9 @@ fn main() -> ExitCode {
         Command::Raphael(RaphaelCommand::Validate { vault }) => raphael::validate::run(&vault),
         Command::Raphael(RaphaelCommand::Import { from, to, map }) => {
             raphael::import::run(&from, &to, &map)
+        }
+        Command::Raphael(RaphaelCommand::Archive { source, from, to }) => {
+            raphael::archive::run(source, &from, &to)
         }
         Command::Angels(AngelsCommand::Sync { name }) => {
             angels::run(std::path::Path::new("."), name.as_deref())

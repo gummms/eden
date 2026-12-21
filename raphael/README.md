@@ -61,6 +61,29 @@ imported note gets `human_check: pending`: unread until the owner reads it (D018
 [tests/sample-map.toml](tests/sample-map.toml), used with the synthetic vault in
 [tests/sample-source/](tests/sample-source/).
 
+## Archiving chats
+
+Every AI chat is kept, redacted and compressed, in a private archive repository next to the vault repository
+(default `brain-archive`), never inside the vault (D018). Ingest later distils it into notes.
+
+```sh
+eden raphael archive --source claude-code --from ~/.claude/projects --to ~/brain-archive
+eden raphael archive --source omp         --from ~/.omp/agent/sessions --to ~/brain-archive
+eden raphael archive --source claude-ai   --from <export folder with conversations.json> --to ~/brain-archive
+eden raphael archive --source gabriel     --from <Gabriel's chat log folder> --to ~/brain-archive
+```
+
+| Rule | Detail |
+| --- | --- |
+| One file per chat | `<archive>/<source>/<YYYY-MM>/<chat id>.jsonl.zst`; archiving again rewrites it only if the chat changed |
+| What is kept | The conversation text (user and assistant). Tool calls and results, model thinking and subagent turns are left out |
+| Redaction first | API keys, tokens, private keys, password-like values and e-mail addresses become `[redacted:<kind>]` before anything is written |
+| Format | First line a header (`chat`, `source`, `title`, `started`, `updated`), then one `{role, at, text}` line per message. Gabriel writes its log in this format, uncompressed. See `cli/src/raphael/archive.rs` |
+| No commit | The command writes files; commit and push the archive repository like the vault |
+
+The claude.ai reader follows the export's documented shape (a list of conversations with `chat_messages`) and is
+tested on a synthetic file only; check it on a real export before relying on it.
+
 ## Tests
 
 ```sh

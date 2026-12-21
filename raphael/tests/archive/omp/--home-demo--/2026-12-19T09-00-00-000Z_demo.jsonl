@@ -1,0 +1,6 @@
+title slot: demo
+{"type":"session","version":3,"id":"01demo00-0000-7000-8000-000000000002","timestamp":"2026-12-19T09:00:00.000Z","cwd":"/home/demo","title":"Spike the toolkit"}
+{"type":"message","id":"m1","parentId":null,"timestamp":"2026-12-19T09:00:01.000Z","message":{"role":"user","content":[{"type":"text","text":"Does impeccable load? password: hunter22"}]}}
+{"type":"message","id":"m2","parentId":"m1","timestamp":"2026-12-19T09:00:02.000Z","message":{"role":"assistant","content":[{"type":"toolCall","id":"c1","name":"read","arguments":{"path":"SKILL.md"}}]}}
+{"type":"message","id":"m3","parentId":"m2","timestamp":"2026-12-19T09:00:03.000Z","message":{"role":"toolResult","toolCallId":"c1","content":[{"type":"text","text":"# skill"}]}}
+{"type":"message","id":"m4","parentId":"m3","timestamp":"2026-12-19T09:00:04.000Z","message":{"role":"assistant","content":[{"type":"text","text":"Yes, it loads."}]}}

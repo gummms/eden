@@ -1,0 +1,19 @@
+[
+  {
+    "uuid": "c0ffee00-0000-4000-8000-000000000003",
+    "name": "Vault structure",
+    "created_at": "2026-12-10T14:00:00.000000Z",
+    "updated_at": "2026-12-10T14:05:00.000000Z",
+    "chat_messages": [
+      {"uuid": "u1", "sender": "human", "created_at": "2026-12-10T14:00:00.000000Z", "text": "How should I lay out the vault?", "content": [{"type": "text", "text": "How should I lay out the vault?"}]},
+      {"uuid": "u2", "sender": "assistant", "created_at": "2026-12-10T14:01:00.000000Z", "text": "", "content": [{"type": "text", "text": "Use numbered folders. Token: ghp_FAKEfakeFAKEfakeFAKEfakeFAKEfake12"}]}
+    ]
+  },
+  {
+    "uuid": "c0ffee00-0000-4000-8000-000000000004",
+    "name": "",
+    "created_at": "2026-12-11T08:00:00.000000Z",
+    "updated_at": "2026-12-11T08:00:00.000000Z",
+    "chat_messages": []
+  }
+]

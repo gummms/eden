@@ -1,9 +1,11 @@
 //! Raphael: vault validation and import. Rules come from `contracts/vault.schema.json` (C1) and
 //! `contracts/c2-inbox.md` (C2).
 
+pub mod archive;
 pub mod import;
 pub mod link;
 pub mod note;
+pub mod redact;
 pub mod schema;
 pub mod validate;
 

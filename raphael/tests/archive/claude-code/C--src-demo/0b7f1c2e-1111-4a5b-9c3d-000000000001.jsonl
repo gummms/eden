@@ -1,0 +1,9 @@
+{"type":"permission-mode","permissionMode":"default","sessionId":"0b7f1c2e-1111-4a5b-9c3d-000000000001"}
+{"type":"user","sessionId":"0b7f1c2e-1111-4a5b-9c3d-000000000001","isSidechain":false,"timestamp":"2026-12-18T10:00:00.000Z","message":{"role":"user","content":"Plan the importer. My key is sk-ant-api03-FAKEFAKEFAKEFAKEFAKEFAKE and mail me at ana@example.org."}}
+{"type":"assistant","sessionId":"0b7f1c2e-1111-4a5b-9c3d-000000000001","isSidechain":false,"timestamp":"2026-12-18T10:00:05.000Z","message":{"role":"assistant","content":[{"type":"thinking","thinking":"private reasoning"}]}}
+{"type":"assistant","sessionId":"0b7f1c2e-1111-4a5b-9c3d-000000000001","isSidechain":false,"timestamp":"2026-12-18T10:00:06.000Z","message":{"role":"assistant","content":[{"type":"text","text":"Start with the folder mapping."},{"type":"tool_use","id":"t1","name":"Read","input":{"file_path":"x"}}]}}
+{"type":"user","sessionId":"0b7f1c2e-1111-4a5b-9c3d-000000000001","isSidechain":false,"timestamp":"2026-12-18T10:00:07.000Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t1","content":"file contents"}]}}
+{"type":"user","sessionId":"0b7f1c2e-1111-4a5b-9c3d-000000000001","isSidechain":true,"timestamp":"2026-12-18T10:00:08.000Z","message":{"role":"user","content":"a subagent's brief"}}
+not json at all
+{"type":"ai-title","sessionId":"0b7f1c2e-1111-4a5b-9c3d-000000000001","aiTitle":"Importer planning"}
+{"type":"custom-title","sessionId":"0b7f1c2e-1111-4a5b-9c3d-000000000001","customTitle":"Plan the Raphael importer"}
