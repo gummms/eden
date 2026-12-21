@@ -2,6 +2,7 @@
 //! `contracts/c2-inbox.md` (C2).
 
 pub mod import;
+pub mod link;
 pub mod note;
 pub mod schema;
 pub mod validate;

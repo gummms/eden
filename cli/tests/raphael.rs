@@ -211,7 +211,21 @@ fn import_converts_the_sample_vault() {
         statute.contains("- '[[statute.pdf]]'") && !statute.contains("[!abstract]"),
         "{statute}"
     );
-    read("10-notes/security/Social Engineering.md");
+    // D018 inline linker: first mentions of other notes' titles or aliases become links; the longest
+    // name wins ("phishing attack" over "Phishing"); a note never links itself.
+    let social = read("10-notes/security/Social Engineering.md");
+    assert!(
+        social.contains("A [[Phishing|phishing attack]] is"),
+        "{social}"
+    );
+    assert!(
+        read("10-notes/law/Civil.md").contains("[[Law]] between private parties"),
+        "inline title link"
+    );
+    assert!(
+        !read("10-notes/law/Statute.md").contains("[[Statute|statute]]"),
+        "a note linked to itself"
+    );
     // Finding 7: generated maps, like file-time dates, use the mapping's utc_offset.
     let map_note = read("10-notes/_maps/Security.md");
     assert!(
@@ -267,6 +281,7 @@ fn import_converts_the_sample_vault() {
         "`[[Future Note]]`",
         "removed duplicated section \"Entities\"",
         "## Shared notes",
+        "| Inline links added | 6 |",
     ] {
         assert!(
             report.contains(expected),

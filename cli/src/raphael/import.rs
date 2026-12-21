@@ -15,6 +15,7 @@ use regex::Regex;
 use serde::Deserialize;
 use yaml_serde::{Mapping, Value};
 
+use super::link::Linker;
 use super::note::{self, DATE_TIME, WIKILINK};
 use super::schema::Schema;
 use super::{relative, walk};
@@ -127,6 +128,7 @@ struct Report {
     skipped: Vec<String>,
     maps: Vec<String>,
     unresolved: Vec<String>,
+    inline_links: usize,
 }
 
 struct Plan {
@@ -311,6 +313,31 @@ fn import(from: &Path, to: &Path, map: &Map) -> Result<Report, String> {
     let parents = ups(&plans, map);
     let topics: BTreeSet<String> = parents.iter().flatten().map(|u| u.to_lowercase()).collect();
 
+    // Every note the vault will hold, with its aliases, for the inline linker (D018 §3). Unreadable notes
+    // are reported by the main loop below.
+    let mut linkable: Vec<(String, Vec<String>)> = plans
+        .iter()
+        .map(|p| {
+            let aliases = fs::read_to_string(&p.path)
+                .ok()
+                .and_then(|raw| {
+                    let text = note::normalize(&raw);
+                    note::split(&text).ok().and_then(|(front, _)| front)
+                })
+                .map(|front| text_list(front.get("aliases")))
+                .unwrap_or_default();
+            (p.target.clone(), aliases)
+        })
+        .collect();
+    let names: BTreeSet<String> = plans.iter().map(|p| p.target.to_lowercase()).collect();
+    let map_names: BTreeSet<&String> = parents
+        .iter()
+        .flatten()
+        .filter(|u| !names.contains(&u.to_lowercase()))
+        .collect();
+    linkable.extend(map_names.into_iter().map(|m| (m.clone(), vec![])));
+    let linker = Linker::new(&linkable);
+
     // 2. Convert and write notes.
     let schema = Schema::load();
     let mut maps: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
@@ -343,7 +370,8 @@ fn import(from: &Path, to: &Path, map: &Map) -> Result<Report, String> {
                 .anomalies
                 .push(format!("`{}`: removed duplicated section \"{d}\"", p.rel));
         }
-        let mut body = rewrite_links(&c.body, &renamed);
+        let (mut body, added) = linker.link(&rewrite_links(&c.body, &renamed), &p.target);
+        report.inline_links += added;
         // A note that is itself a topic lists its children, so no separate map competes with it.
         if topics.contains(&p.target.to_lowercase()) && !body.contains(CHILDREN) {
             body = format!("{}\n\n## Subtopics\n\n{CHILDREN}", body.trim_end());
@@ -442,7 +470,6 @@ fn import(from: &Path, to: &Path, map: &Map) -> Result<Report, String> {
     }
 
     // 3. Topic maps for parents that have no note of their own.
-    let names: BTreeSet<String> = plans.iter().map(|p| p.target.to_lowercase()).collect();
     for (up, sources) in &maps {
         if names.contains(&up.to_lowercase()) {
             continue;
@@ -930,6 +957,7 @@ fn render(r: &Report, from: &Path, attachments: &Attachments) -> String {
         ("Shared notes (share keys removed)", r.shared.len()),
         ("Anomalies", r.anomalies.len()),
         ("Unresolved links", r.unresolved.len()),
+        ("Inline links added", r.inline_links),
     ];
     for (k, v) in rows {
         let _ = writeln!(s, "| {k} | {v} |");
