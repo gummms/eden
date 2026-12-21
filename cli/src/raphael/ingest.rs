@@ -27,7 +27,7 @@ use super::link::Linker;
 use super::note;
 use super::walk;
 
-/// The C3 alias ingest asks for; the server maps it to a model.
+/// The C3 alias ingest asks for. `EDEN_C3_CURATOR` names the model it maps to; unset, the alias itself is sent.
 const ALIAS: &str = "curator";
 /// shortcut: a transcript longer than this keeps its first and last halves; split long chats when a vault needs it.
 const MAX_CHARS: usize = 24_000;
@@ -422,10 +422,13 @@ fn ask(
             topics.join(", ")
         }
     );
+    let model = std::env::var("EDEN_C3_CURATOR").unwrap_or_else(|_| ALIAS.to_string());
     let request = json!({
-        "model": ALIAS,
+        "model": model,
         "temperature": 0.2,
         "response_format": {"type": "json_object"},
+        // Thinking only slows a JSON answer; read by llama-server and vLLM chat templates (Qwen3 and later).
+        "chat_template_kwargs": {"enable_thinking": false},
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}],
     });
     let url = format!("{}/chat/completions", endpoint.trim_end_matches('/'));

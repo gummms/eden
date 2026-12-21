@@ -103,7 +103,9 @@ eden raphael ingest --vault ~/brain --archive ~/brain-archive --endpoint http://
 | One commit | The run's notes and `_system/ingest-<run>.json` in one Git commit; anything else staged is left alone. Revert the commit to undo the run |
 | Endpoint down | Ingest stops and the rest waits for the next run (D6). An HTTP 5xx counts as down |
 
-The model is asked for the C3 alias `curator` through `/chat/completions` and must answer with JSON. A long chat
+The model is asked for the C3 alias `curator` through `/chat/completions` and must answer with JSON; set
+`EDEN_C3_CURATOR` to the served model's name when the server does not define the alias
+([C3](../contracts/c3-model-endpoint.md)). Each request turns thinking off (`chat_template_kwargs`). A long chat
 is sent as its first and last 12,000 characters. Not yet: updating decisions and lessons from a chat.
 
 ## Tests

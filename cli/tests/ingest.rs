@@ -98,6 +98,16 @@ fn fake_c3() -> String {
                 }
             }
             let request = String::from_utf8_lossy(&request);
+            // The alias is mapped to the model named in EDEN_C3_CURATOR, and thinking is off per request.
+            if !request.contains(r#""model":"test-model""#)
+                || !request.contains(r#""enable_thinking":false"#)
+            {
+                let _ = write!(
+                    stream,
+                    "HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                );
+                continue;
+            }
             let answer = if request.contains("A capture from the owner") {
                 CAPTURE_ANSWER
             } else {
@@ -155,16 +165,20 @@ fn setup(name: &str) -> (PathBuf, PathBuf) {
 }
 
 fn ingest(vault: &Path, archive: &Path, endpoint: &str) -> Output {
-    eden(&[
-        "raphael",
-        "ingest",
-        "--vault",
-        vault.to_str().unwrap(),
-        "--archive",
-        archive.to_str().unwrap(),
-        "--endpoint",
-        endpoint,
-    ])
+    Command::new(env!("CARGO_BIN_EXE_eden"))
+        .args([
+            "raphael",
+            "ingest",
+            "--vault",
+            vault.to_str().unwrap(),
+            "--archive",
+            archive.to_str().unwrap(),
+            "--endpoint",
+            endpoint,
+        ])
+        .env("EDEN_C3_CURATOR", "test-model")
+        .output()
+        .unwrap()
 }
 
 #[test]
