@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-20
 - **Origin:** Owner, 2026-12-20 planning chat; `research/HANDOFF_2026-12-20.md`
-- **Status:** proposed (the folder is the status)
+- **Status:** accepted (the folder is the status)
 
 ## Context
 Raphael was planned as a vault that receives what the owner captures by hand. The owner wants more: Raphael
