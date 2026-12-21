@@ -28,8 +28,9 @@ they form one system.
 | 4 | Home server | **Uriel** | Scripts and docs that turn an old laptop into an always-on server (Debian, Coolify, Forgejo, VPN, backups), plus the workstation's local model server | A self-hosting kit for any small machine |
 
 **Together:** Uriel hosts Gabriel 24/7 and serves the vault's Git remote. Gabriel writes into Raphael's inbox.
-Mikael is the method Eden uses to build Gabriel and itself, and its lessons live in Raphael. The owner
-approves everything that leaves an inbox.
+Mikael is the method Eden uses to build Gabriel and itself, and its lessons live in Raphael. Raphael also keeps
+every AI chat as linked notes; agents write in place, Git is the undo, and Gabriel tells the owner what is new
+(D018).
 
 ---
 
@@ -93,8 +94,8 @@ free use, change and redistribution, including commercially, as long as credit i
 
 | Contract | Owner | Shape | Used by |
 | --- | --- | --- | --- |
-| C1 Vault | Raphael | `contracts/vault.schema.json`: folder layout and frontmatter keys (`type`, `source`, `captured`, `human_check`, `tags`, `links`) | Gabriel writes notes that pass it. Mikael files lessons in `70-lessons/` |
-| C2 Inbox | Raphael | Agents write only to `00-inbox/`, always with `human_check: pending`. Moving a note out is the owner's act | Gabriel, Mikael |
+| C1 Vault | Raphael | `contracts/vault.schema.json`: folder layout and frontmatter keys (`type`, `source`, `captured`, `human_check`, `tags`; optional `aliases` and study-note keys) | Gabriel writes notes that pass it. Mikael files lessons in `70-lessons/` |
+| C2 Inbox | Raphael | `contracts/c2-inbox.md`: raw captures land in `00-inbox/`; ingest writes in place, one commit per run; `human_check` means read by the owner; agents never delete or edit `50-decisions/accepted/`; each run writes `_system/ingest-<run>.json` | Gabriel (reads the ingest list), Mikael |
 | C3 Model endpoint | Uriel | An OpenAI-compatible HTTP endpoint plus role aliases: `capture`, `librarian`, `curator`, `reviewer`, `implementation` | Gabriel, Mikael |
 | C4 Deployable service | Uriel | Each service ships `compose.yaml`, `.env.example`, a healthcheck and a backup note | Gabriel (and any future service) |
 | C5 Method tree | Mikael (own repository, D017) | `.pace/` tree, `gates.json`, role cards, receipts | Any project built with Mikael, including Gabriel |
@@ -103,7 +104,7 @@ free use, change and redistribution, including commercially, as long as credit i
 
 | Together | Gain |
 | --- | --- |
-| Gabriel + Raphael | Captures land as schema-valid notes in the inbox. `/ask` searches the vault. The digest lists pending notes |
+| Gabriel + Raphael | Captures land in the inbox and ingest distills them. Gabriel sends each new note's title, brief and a link that opens it. `/ask` searches the vault |
 | Gabriel + Uriel | The bot runs 24/7 on the server. Voice is transcribed there. Captures queue while the desktop is off (D6) |
 | Mikael + Raphael | Method lessons, decisions and receipts become searchable notes |
 | Mikael + Uriel | Local models serve agent roles. Forgejo hosts repos and CI runs on the workstation |
@@ -153,11 +154,11 @@ Every module folder has the same skeleton: `README.md` (purpose, standalone setu
 **Scope:** an Obsidian vault template and the tools around it.
 
 - Folders: `00-inbox`, `10-notes`, `20-projects`, `30-areas`, `40-resources`, `50-decisions/{_proposed,accepted,_rejected}`,
-  `60-journal/daily`, `70-lessons`, `90-archive`, `_templates`, `_system`, optional `private` (never read by agents).
-- Vault `AGENTS.md` (under ~60 lines): agents read everything except `private/`, write only to `00-inbox/` and
-  append to `_system/`, never move, rename, delete or set `human_check`.
-- Templates for capture, note, decision, project, daily, lesson.
-- An "Inbox review" Dataview note listing `human_check: pending` (a projection, never a status table).
+  `60-journal/daily`, `60-journal/chats`, `70-lessons`, `90-archive`, `_templates`, `_system`, optional `private` (never read by agents).
+- Vault `AGENTS.md` (under ~60 lines): the C2 rules (D018). Agents read everything except `private/`, write in
+  place with one commit per run, and never delete, edit `50-decisions/accepted/` or change `human_check`.
+- Templates for capture, note, decision, project, daily, lesson, chat, term.
+- An "Unread" Dataview note listing `human_check: pending` (a projection, never a status table).
 - Sync: Git (Obsidian Git) as default; Syncthing documented as the no-server alternative.
 - `eden raphael validate <vault>`: part of the Rust `eden` binary, checks C1 and C2, exits non-zero on violations.
 - `eden raphael import --from <vault> --to <staging> --map <mapping.toml>` (D015): converts hand-typed

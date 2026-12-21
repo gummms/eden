@@ -68,6 +68,17 @@ fn text(o: &Output) -> String {
 fn fresh_vault_from_template_passes() {
     let vault = scratch("fresh");
     copy_tree(&repo().join("raphael/template"), &vault);
+    // D018 (C1 0.3.0): chat and term notes, agent sources, `aliases`, and no `links`.
+    fs::write(
+        vault.join("60-journal/chats/2026-12-20 Planning.md"),
+        "---\ntype: chat\nsource: claude-code\ncaptured: 2026-12-20T21:30-03:00\nhuman_check: pending\ntags: []\n---\n# Planning\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("10-notes/Ingest.md"),
+        "---\ntype: term\nsource: omp\ncaptured: 2026-12-20T21:30Z\nhuman_check: pending\ntags: []\naliases: [ingests, ingestion]\n---\n# Ingest\n",
+    )
+    .unwrap();
     let out = eden(&["raphael", "validate", vault.to_str().unwrap()]);
     assert!(out.status.success(), "{}", text(&out));
 }
@@ -163,6 +174,20 @@ fn import_converts_the_sample_vault() {
     );
     assert!(phishing.contains("order: '01.02'"), "{phishing}");
     assert!(ransomware.contains("order: '01.10'"), "{ransomware}");
+    // D018: `aliases` is a list (Obsidian's comma-separated text is split), and `links:` is never written.
+    assert!(
+        phishing.contains("aliases:\n- phishing attack\n- phish\n"),
+        "{phishing}"
+    );
+    assert!(basics.contains("aliases:\n- basics\n"), "{basics}");
+    for (path, bytes) in snapshot(&stage) {
+        let text = String::from_utf8_lossy(&bytes);
+        assert!(
+            !text.contains("\nlinks:"),
+            "{} has links:\n{text}",
+            path.display()
+        );
+    }
     let order = |t: &str| {
         t.lines()
             .find_map(|l| l.strip_prefix("order: "))

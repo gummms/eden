@@ -20,8 +20,8 @@ sync, make the folder a Git repository with a private remote (default), or use S
 | Part | Where |
 | --- | --- |
 | Folder grammar and agent rules | [template/AGENTS.md](template/AGENTS.md) |
-| Templates: capture, note, decision, project, daily, lesson, study-note, topic-map | [template/_templates/](template/_templates/) |
-| Review queue, computed from `human_check: pending` | [template/Inbox review.md](<template/Inbox review.md>) |
+| Templates: capture, note, decision, project, daily, lesson, study-note, topic-map, chat, term | [template/_templates/](template/_templates/) |
+| Unread notes, computed from `human_check: pending` | [template/Unread.md](template/Unread.md) |
 | Schema | [contracts/vault.schema.json](../contracts/vault.schema.json) (C1), [contracts/c2-inbox.md](../contracts/c2-inbox.md) (C2) |
 
 ## Importing an existing vault
@@ -45,9 +45,9 @@ in headings into `captured`, source callouts into `sources`, leading numbers in 
 share keys, an emptied `Tags` heading and rules left framing nothing, and writes `_system/import-report.md`. A
 note named like its folder (`Law/Law.md`) is that folder's topic note: the notes below it get `up` to it and it
 lists them, so no separate map is generated. Container folders listed in `transparent` (such as `Categories`) are
-skipped when finding a parent. Every imported note gets `human_check: pending`; the owner reviews the report and
-approves the batch. A commented example mapping is [tests/sample-map.toml](tests/sample-map.toml), used with the
-synthetic vault in [tests/sample-source/](tests/sample-source/).
+skipped when finding a parent. Every imported note gets `human_check: pending`: unread until the owner reads it
+(D018). A commented example mapping is [tests/sample-map.toml](tests/sample-map.toml), used with the synthetic
+vault in [tests/sample-source/](tests/sample-source/).
 
 ## Tests
 

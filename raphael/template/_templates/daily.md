@@ -4,7 +4,6 @@ source: manual
 captured: <% tp.date.now("YYYY-MM-DDTHH:mmZ") %>
 human_check: approved
 tags: [daily]
-links: []
 ---
 
 # <% tp.date.now("YYYY-MM-DD") %>

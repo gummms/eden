@@ -109,7 +109,7 @@ fn check_keys(front: &Mapping, schema: &Schema) -> Vec<String> {
     {
         out.push("`captured` must be a date-time like 2026-12-15T18:40-03:00".into());
     }
-    for key in ["tags", "links"] {
+    for key in ["tags", "aliases"] {
         if let Some(v) = front.get(key)
             && !string_list(v).is_some()
         {

@@ -108,7 +108,7 @@ const EDEN_KEYS: [&str; 10] = [
     "captured",
     "human_check",
     "tags",
-    "links",
+    "aliases",
     "up",
     "order",
     "sources",
@@ -379,10 +379,10 @@ fn import(from: &Path, to: &Path, map: &Map) -> Result<Report, String> {
         front.insert(s("captured"), s(&captured));
         front.insert(s("human_check"), s("pending"));
         front.insert(s("tags"), list(tags));
-        front.insert(
-            s("links"),
-            old.get("links").cloned().unwrap_or(Value::Sequence(vec![])),
-        );
+        let aliases = text_list(old.get("aliases"));
+        if !aliases.is_empty() {
+            front.insert(s("aliases"), list(aliases));
+        }
         if let Some(up) = up {
             front.insert(s("up"), s(&format!("[[{up}]]")));
         }
@@ -734,6 +734,24 @@ fn rewrite_links(body: &str, renamed: &HashMap<String, String>) -> String {
         .into_owned()
 }
 
+/// A list as C1 wants it, from a YAML list or Obsidian's older comma-separated text (`aliases: a, b`).
+fn text_list(v: Option<&Value>) -> Vec<String> {
+    let scalar = |x: &Value| match x {
+        Value::String(s) => Some(s.trim().to_string()),
+        Value::Number(n) => Some(n.to_string()),
+        Value::Bool(b) => Some(b.to_string()),
+        _ => None,
+    };
+    let mut out: Vec<String> = match v {
+        Some(Value::Sequence(items)) => items.iter().filter_map(scalar).collect(),
+        Some(Value::String(s)) => s.split(',').map(|t| t.trim().to_string()).collect(),
+        Some(other) => scalar(other).into_iter().collect(),
+        None => vec![],
+    };
+    out.retain(|x| !x.is_empty());
+    out
+}
+
 fn existing_tags(v: Option<&Value>) -> Vec<String> {
     match v {
         Some(Value::Sequence(s)) => s.iter().filter_map(|x| x.as_str().map(slug)).collect(),
@@ -822,7 +840,6 @@ fn topic_map(up: &str, sources: &BTreeSet<String>, captured: &str) -> String {
     front.insert(s("captured"), s(captured));
     front.insert(s("human_check"), s("pending"));
     front.insert(s("tags"), Value::Sequence(vec![s("map")]));
-    front.insert(s("links"), Value::Sequence(vec![]));
     if !sources.is_empty() {
         front.insert(
             s("sources"),

@@ -2,15 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/gummms/eden/contracts/vault.schema.json",
   "title": "Eden C1 Vault: note frontmatter",
-  "description": "0.2.0. Frontmatter every agent-written or imported note must carry; study-note keys are optional (D015). Folder layout is listed in x-eden-folders. Owner: Raphael.",
+  "description": "0.3.0. Frontmatter every agent-written or imported note must carry; study-note keys are optional (D015); chat and term notes and aliases come from D018, which also removed links (Obsidian derives links from the body). Folder layout is listed in x-eden-folders. Owner: Raphael.",
   "type": "object",
   "required": [
     "type",
     "source",
     "captured",
     "human_check",
-    "tags",
-    "links"
+    "tags"
   ],
   "properties": {
     "type": {
@@ -19,7 +18,9 @@
         "note",
         "decision",
         "project",
-        "lesson"
+        "lesson",
+        "chat",
+        "term"
       ]
     },
     "source": {
@@ -27,7 +28,10 @@
         "telegram",
         "web",
         "manual",
-        "import"
+        "import",
+        "claude",
+        "claude-code",
+        "omp"
       ]
     },
     "captured": {
@@ -39,7 +43,8 @@
         "pending",
         "approved",
         "rejected"
-      ]
+      ],
+      "description": "pending until the owner has read the note; it never blocks where a note is placed (D018)"
     },
     "tags": {
       "type": "array",
@@ -47,11 +52,12 @@
         "type": "string"
       }
     },
-    "links": {
+    "aliases": {
       "type": "array",
       "items": {
         "type": "string"
-      }
+      },
+      "description": "Other names for the note (plural, other language, abbreviation); each links to it"
     },
     "up": {
       "type": "string",
@@ -89,7 +95,7 @@
       "description": "Law article numbers"
     }
   },
-  "x-eden-version": "0.2.0",
+  "x-eden-version": "0.3.0",
   "x-eden-folders": [
     "00-inbox",
     "10-notes",
@@ -100,6 +106,7 @@
     "50-decisions/accepted",
     "50-decisions/_rejected",
     "60-journal/daily",
+    "60-journal/chats",
     "70-lessons",
     "90-archive",
     "_templates",
