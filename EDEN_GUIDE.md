@@ -210,7 +210,7 @@ module) passes.
 cloned on the owner's desktop at `C:\src\me\mikael`. Its scope, roles, rules and lessons live there; the version
 fused here is preserved at Eden's tag `pre-mikael-split`.
 
-- **The pin:** [angels.toml](angels.toml) holds Mikael's tag and commit (`v0.1.0`, `db85da1`).
+- **The pin:** [angels.toml](angels.toml) holds Mikael's tag and commit (`v0.1.1`, `b9d06bd`).
   `eden angels sync mikael`, run from Eden's root, clones that tag into `.angels/mikael/`, refuses it unless it
   points to the pinned commit, and installs the `mikael` command into `.angels/bin/`. It needs `git` and a POSIX
   shell.
